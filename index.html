@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>밀면 불기 전에! 맞춤법 한 그릇</title>
+<title>밀면 불기 전에! 겨울 맞춤법 한 그릇</title>
 <!-- 앱(PWA) 설정: 웹 주소로 올렸을 때 홈 화면에 설치할 수 있어요 -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e8573c">
+<meta name="theme-color" content="#E53935">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="밀면 맞춤법">
+<meta name="apple-mobile-web-app-title" content="겨울 맞춤법">
 
 <script>
 /* =====================================================================
@@ -253,30 +253,29 @@ const QUESTIONS = [
    [게임 규칙 설정] 숫자만 바꾸면 돼요.
    --------------------------------------------------------------------- */
 const CONFIG = {
-  // 단계(메뉴) 이름과 목표 그릇 수 (goal = 그 단계에서 맞혀야 하는 문제 수)
+  // ❄ 겨울버전: 맵기마다 3단계 × 5문제 = 한 판 15문제
+  // 단계(메뉴) 이름과 문제 수 (goal = 그 단계에서 내는 문제 수, 맞히든 틀리든 goal개를 풀면 다음 단계)
   levels: [
-    { name: "물밀면",      goal: 5 },  // 1단계
-    { name: "비빔밀면",    goal: 5 },  // 2단계
-    { name: "왕만두",      goal: 5 },  // 3단계
-    { name: "곱빼기",      goal: 5 },  // 4단계
-    { name: "사장님 특선", goal: 5 },  // 5단계
+    { name: "물밀면",        goal: 5, icon: "🍜", unit: "한 그릇" },  // 1단계
+    { name: "비빔밀면",      goal: 5, icon: "🍜", unit: "한 그릇" },  // 2단계
+    { name: "따끈한 왕만두", goal: 5, icon: "🥟", unit: "한 접시" },  // 3단계
   ],
   // 🌶 난이도 = 양념 맵기
   //   time         : 한 단계 제한 시간(초)
   //   wrongPenalty : 틀렸을 때 줄어드는 시간(초)
-  //   stages       : 1~5단계에서 각각 어느 칸(QUESTIONS의 level) 문제를 낼지
+  //   stages       : 1~3단계에서 각각 어느 칸(QUESTIONS의 level) 문제를 낼지
   //                  예) [1, 2] = 1칸, 2칸 문제를 섞어서
   difficulties: {
     mild:   { name: "순한 맛", chili: 1, time: 90, wrongPenalty: 1,
-              stages: [[1], [1], [1, 2], [2], [2]],
+              stages: [[1], [1, 2], [2]],
               tag: "처음이라면 여기부터!", info: "낱말 고르기",
               title: "🥉 순한 맛 정복! 씩씩한 새내기 알바생", short: "새내기 알바생" },
     medium: { name: "보통 맛", chili: 2, time: 75, wrongPenalty: 2,
-              stages: [[3], [3, 4], [4], [4, 5], [5]],
+              stages: [[3], [4], [5]],
               tag: "적당히 칼칼하게!", info: "문장 빈칸 · 쌍둥이 낱말",
               title: "🥈 보통 맛 정복! 밀면집 에이스 알바생", short: "에이스 알바생" },
     hot:    { name: "매운 맛", chili: 3, time: 60, wrongPenalty: 3,
-              stages: [[6], [6, 7], [7], [6, 7], [7]],
+              stages: [[6], [6, 7], [7]],
               tag: "눈물 콧물 쏙! 달인 도전", info: "어려운 뜻 구별 · 문법",
               title: "🥇 매운 맛 정복! 부산 최고 밀면 달인", short: "밀면 달인" },
   },
@@ -285,10 +284,12 @@ const CONFIG = {
   comboBonus: 20,         // 연속 보너스: 3연속 +20, 4연속 +40 … (최대 comboBonusMax)
   comboBonusMax: 100,
   timeBonusPerSec: 10,    // 단계 클리어 때 남은 1초당 보너스 점수
-  correctDelay: 600,      // 정답 후 다음 문제까지(ms)
-  wrongDelay: 1500,       // 오답 해설 보여 주는 시간(ms)
-  star3: 0.5,             // 남은 시간이 50% 이상이면 ★★★
-  star2: 0.25,            // 남은 시간이 25% 이상이면 ★★
+  correctDelay: 900,      // 정답 후 다음 문제까지(ms)
+  wrongDelay: 3000,       // 오답 해설을 보여 주고 자동으로 넘어가는 시간(ms) — [다음 문제] 버튼을 누르면 바로 넘어가요. 0이면 버튼만
+  endingAutoNext: 12000,  // 엔딩(박수) 화면에서 자동으로 결과 화면으로 넘어가는 시간(ms). 0이면 버튼만
+  resultIdleReset: 30000, // 결과 화면에서 이 시간(ms) 동안 아무것도 누르지 않으면 처음 화면으로 (부스용). 0이면 끄기
+  star3: 5,               // 한 단계 5문제 중 5개를 맞히면 ★★★
+  star2: 3,               // 3개 이상이면 ★★ (1개 이상이면 ★)
   volume: 0.45,           // 전체 음량 (0~1) — 교실용으로 작게
   hallSize: 10,           // 명예의 전당 인원 (맛별로 각각)
   // 칸(level)마다 단계 소개 화면과 주문서에 보여 줄 이름
@@ -675,8 +676,137 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* =====================================================================
+   ❄ 겨울버전 테마 — 원본 스타일 위에 덧씌워요
+   빨강 #E53935 · 초록 #2E9B4F · 청록 #1FA595 · 크림 #FFF6E5 · 진갈색 #3B2314 · 하늘 #DDEFFF
+   ===================================================================== */
+@font-face{font-family:"Jua";src:url("fonts/Jua-Regular.woff2") format("woff2");font-display:swap}
+:root{
+  --red:#E53935; --red-d:#B71C1C; --green:#2E9B4F; --green-d:#1E6E37; --teal:#1FA595;
+  --cream:#FFF6E5; --ink:#3B2314; --ink-soft:#6b4a36; --navy:#2E9B4F; --sky-w:#DDEFFF;
+  --line:3px solid var(--ink);
+}
+html,body{background:var(--sky-w)}
+/* 스티커 느낌: 굵은 갈색 테두리 + 살짝 아래 그림자 */
+.btn{border:var(--line);box-shadow:0 5px 0 var(--ink)}
+.btn:active{box-shadow:0 1px 0 var(--ink)}
+.btn.primary{box-shadow:0 5px 0 var(--ink)}
+.btn.primary:active{box-shadow:0 1px 0 var(--ink)}
+.btn.blue{background:var(--teal);box-shadow:0 5px 0 var(--ink)}
+.btn[disabled]{box-shadow:0 5px 0 #b9a893;border-color:#b9a893}
+.round{border:var(--line);box-shadow:0 3px 0 var(--ink)}
+.card{border:var(--line);box-shadow:0 8px 0 var(--ink)}
+.pill,.timer{border:var(--line);box-shadow:0 3px 0 var(--ink)}
+.pill.stage{background:var(--green);border-color:var(--ink)}
+.char-card,.spice-card{border:var(--line);box-shadow:0 5px 0 var(--ink)}
+.char-card[aria-checked="true"]{border-color:var(--red);outline:3px solid var(--red);box-shadow:0 5px 0 var(--red-d)}
+.spice-card[aria-checked="true"]{outline:3px solid var(--sp)}
+.stat,.panel{border:var(--line);box-shadow:0 5px 0 var(--ink)}
+.opt{border:var(--line);box-shadow:0 7px 0 var(--ink)}
+.opt:active:not([disabled]){box-shadow:0 2px 0 var(--ink)}
+.opt.correct{border-color:var(--green);background:#dcf3e3}
+.vs{border:var(--line);box-shadow:0 4px 0 var(--ink)}
+#nameInput{border:var(--line)}
+.hall-tab{border:var(--line)}
+.hall-tab.on{border-color:var(--ink)}
+.intro-card{border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink)}
+.title-badge{border:var(--line);box-shadow:0 5px 0 var(--ink)}
+.end-ribbon{border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink)}
+
+/* 내리는 눈 */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:55;overflow:hidden}
+#snow i{position:absolute;top:-24px;color:#fff;font-style:normal;text-shadow:0 0 3px rgba(59,35,20,.35);animation:snowfall linear infinite;will-change:transform}
+@keyframes snowfall{to{transform:translate3d(var(--dx,30px),110vh,0) rotate(300deg)}}
+body.in-game #snow i:nth-child(2n){display:none}
+.bulbs ellipse{animation:twinkle 1.8s ease-in-out infinite}
+.bulbs .b2{animation-delay:.6s}.bulbs .b3{animation-delay:1.2s}
+@keyframes twinkle{50%{opacity:.45}}
+
+/* ① 타이틀 */
+#scrTitle{background:linear-gradient(#bcdcf6 0%,#e4f1fd 55%,var(--cream) 100%)}
+#titleText .t2{background:var(--green);box-shadow:0 5px 0 var(--green-d)}
+#titleText .t1{color:var(--red)}
+.title-art{position:relative}
+.title-cast{position:absolute;left:0;right:0;bottom:0;height:46%;display:flex;justify-content:center;align-items:flex-end;gap:2%;pointer-events:none}
+.title-cast img{height:100%;width:auto;max-width:24%;object-fit:contain;object-position:bottom;animation:castbob 2.4s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 3px 0 rgba(59,35,20,.12))}
+.title-cast .tc-girl{animation-delay:.3s}.title-cast .tc-otter{animation-delay:.6s;height:88%}.title-cast .tc-shark{animation-delay:.9s;height:94%}
+.title-cast .tc-boy{margin-right:24%}
+@keyframes castbob{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+.event-mark{margin:0;font-size:clamp(14px,1.7vw,17px);color:var(--ink-soft);letter-spacing:.06em;opacity:.85}
+
+/* ② 등록 · 맵기 · 결과 배경 */
+#scrSetup,#scrSpice,#scrResult{background:radial-gradient(circle at 50% 0,#fff 0,var(--cream) 55%,#f3e2c6 100%)}
+.setup-sub{margin:-6px 0 0;font-size:clamp(18px,2.2vw,22px);color:var(--green)}
+
+/* 캐릭터 그림(이미지) */
+img.char{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;user-select:none}
+.char-card .cc-art img,.spice-who img,.player img,.eat-scene .who img,.res-head .who img{width:100%;height:100%}
+.spice-who.hot img{animation:shake .5s ease-in-out}
+.player.idle img{animation:idle 2s ease-in-out infinite;transform-origin:50% 100%}
+.player.joy img{animation:jump .6s ease-out}
+.player.oops img{animation:shake .4s ease-in-out}
+.res-head .who{height:160px}
+.eat-scene .who{height:200px}
+.howto-art img.char{height:100%;width:auto}
+.hall-list .face{overflow:hidden;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.hall-list .face img{width:100%;height:auto;object-fit:cover;object-position:50% 0;transform:scale(1.5);transform-origin:50% 0}
+
+/* ④ 게임: 진행 표시, 상어 심판 */
+.pill.prog{gap:4px}
+.hud-total{font-size:.72em;margin-left:6px;padding:2px 8px;border-radius:999px;background:#eef7ff;border:2px solid #b8d9f5;color:var(--ink-soft)}
+.hud-total b{font-size:1.05em;color:var(--ink)}
+.judge{position:absolute;right:clamp(6px,2vw,30px);bottom:-4px;width:clamp(86px,16vh,170px);aspect-ratio:120/150;z-index:2;display:flex;flex-direction:column;justify-content:flex-end}
+.judge-img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:idle 2.2s ease-in-out infinite}
+.judge.yes .judge-img{animation:jump .6s ease-out}
+.judge.no .judge-img{animation:shake .45s ease-in-out}
+.judge-say{position:absolute;right:70%;bottom:62%;width:max-content;max-width:min(240px,46vw);background:#fff;border:var(--line);border-radius:16px;padding:6px 12px;
+  font-size:clamp(16px,2vw,21px);line-height:1.3;word-break:keep-all;box-shadow:0 3px 0 var(--ink);animation:popin2 .25s ease-out}
+.judge-say::after{content:"";position:absolute;right:-12px;bottom:12px;border:7px solid transparent;border-left:9px solid var(--ink)}
+.judge.yes .judge-say{background:#dcf3e3;color:#0f5c30}
+.judge.no .judge-say{background:#ffe3e0;color:#8a1f19}
+@media (orientation:portrait) and (min-width:600px){.judge{width:min(19vh,210px)}}
+@media (max-width:520px){.judge{width:76px}.judge-say{font-size:14px;padding:4px 8px}}
+@media (max-height:560px){.judge{width:80px}}
+/* 오답 뒤 [다음 문제] 버튼 + 자동 넘어가기 막대 */
+.tip .next-row{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+.tip .next-btn{min-height:60px;padding:8px 22px;font-size:clamp(20px,2.4vw,24px)}
+.auto-bar{flex:1;min-width:80px;height:10px;border-radius:999px;background:#f1dcd6;overflow:hidden;border:2px solid #e2b9b2}
+.auto-bar i{display:block;height:100%;width:0;background:var(--red);animation:autobar linear forwards}
+@keyframes autobar{to{width:100%}}
+#scrGame.paused .auto-bar i{animation-play-state:paused}
+/* 단계 카드 · 결과의 상어 심판 */
+.judge-cheer{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0}
+.judge-cheer img{width:78px;height:96px;object-fit:contain;animation:jump .7s ease-out .2s}
+.judge-cheer span{background:#fff;border:var(--line);border-radius:16px;padding:6px 12px;font-size:clamp(17px,2.2vw,21px);word-break:keep-all}
+.next-menu{font-size:clamp(20px,2.6vw,24px)}
+.end-judge{position:relative;width:clamp(90px,16vh,150px);aspect-ratio:120/150;margin-top:calc(-1 * clamp(60px,11vh,110px))}
+.end-judge img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;animation:jump .7s ease-out 1.4s 3}
+.end-player img.char{animation:jump .7s ease-out 1s 3}
+.idle-note{text-align:center;font-size:17px;color:var(--ink-soft);margin:0}
+/* 손님 · 사장님 그림 */
+.cust-img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;user-select:none}
+.customer .cust-img{animation:nod 2.6s ease-in-out infinite;transform-origin:50% 95%}
+.customer.enter .cust-img{animation:enter .35s ease-out, nod 2.6s ease-in-out .35s infinite}
+.end-cust>.cust-img{animation:cheer .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+.end-cust:nth-child(2)>.cust-img{animation-delay:.12s}.end-cust:nth-child(3)>.cust-img{animation-delay:.24s}.end-cust:nth-child(4)>.cust-img{animation-delay:.36s}
+.clap i{display:none}
+.clap{top:30%}
+.howto-art .cust-img{height:100%;width:auto;margin:0 auto}
+.intro-boss{display:flex;align-items:center;justify-content:center;gap:10px;margin:-6px 0 6px}
+.intro-boss .cust-img{width:auto;height:clamp(90px,15vh,140px)}
+.intro-boss span{background:#fff;color:var(--ink);border:var(--line);border-radius:16px;padding:6px 12px;font-size:clamp(17px,2.2vw,22px)}
+/* 상어 심판 말풍선은 머리 위로 */
+.judge-say{right:auto;left:50%;bottom:100%;transform:translateX(-70%);margin-bottom:6px;z-index:3}
+.judge-say::after{right:auto;left:70%;bottom:-13px;transform:translateX(-50%);border:7px solid transparent;border-top:9px solid var(--ink)}
+/* 단계 완료 카드: 캐릭터가 그릇을 들고 후루룩 */
+.eat-scene .who{left:20px;top:0;width:160px;height:215px}
+.eat-scene .ebowl{left:44px;top:96px;width:112px}
+.order{position:relative;z-index:3}
+@media (max-width:520px){.judge-say{display:none}}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+  #snow{display:none}
 }
 </style>
 </head>
@@ -696,25 +826,28 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
     <div class="title-art">
       <svg viewBox="0 0 800 420" role="img" aria-label="부산 밀면집 가게 그림">
         <defs>
-          <linearGradient id="tSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9edcf6"/><stop offset="1" stop-color="#dff5fd"/></linearGradient>
+          <linearGradient id="tSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8d9f5"/><stop offset="1" stop-color="#eef7ff"/></linearGradient>
           <linearGradient id="tSteel" x1="0" x2="1"><stop offset="0" stop-color="#aab6c0"/><stop offset=".5" stop-color="#f1f5f8"/><stop offset="1" stop-color="#9eabb6"/></linearGradient>
         </defs>
         <rect width="800" height="300" fill="url(#tSky)"/>
-        <circle cx="700" cy="70" r="36" fill="#ffd96e"/><circle cx="700" cy="70" r="48" fill="#ffd96e" opacity=".25"/>
+        <g fill="#fff" opacity=".9"><ellipse cx="690" cy="66" rx="52" ry="20"/><ellipse cx="716" cy="52" rx="32" ry="20"/><ellipse cx="668" cy="56" rx="24" ry="16"/></g>
         <g fill="#fff" opacity=".95"><ellipse cx="110" cy="70" rx="46" ry="18"/><ellipse cx="140" cy="58" rx="30" ry="18"/><ellipse cx="560" cy="44" rx="40" ry="14"/><ellipse cx="586" cy="36" rx="24" ry="14"/></g>
-        <rect y="236" width="800" height="70" fill="#4fb0d8"/>
+        <rect y="236" width="800" height="70" fill="#5b9fcc"/>
         <path class="wave" d="M0 252 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#bfe9fb" stroke-width="4" fill="none" stroke-linecap="round"/>
         <path class="wave" style="animation-delay:-2s" d="M0 276 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#9fdcf4" stroke-width="4" fill="none" stroke-linecap="round"/>
         <g class="gull"><path d="M70 130 q10 -10 20 0 q10 -10 20 0" stroke="#4a5b6b" stroke-width="4" fill="none" stroke-linecap="round"/></g>
         <g class="gull g2"><path d="M680 150 q8 -8 16 0 q8 -8 16 0" stroke="#4a5b6b" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
-        <rect y="300" width="800" height="120" fill="#f3e2c3"/>
-        <rect y="300" width="800" height="10" fill="#e2cba5"/>
+        <rect y="300" width="800" height="120" fill="#fbfdff"/>
+        <path d="M0 304 Q60 292 120 302 T240 300 T360 304 T480 298 T600 304 T720 298 T800 302 V420 H0Z" fill="#fff"/>
+        <path d="M0 306 Q60 294 120 304 T240 302 T360 306 T480 300 T600 306 T720 300 T800 304" stroke="#d6e6f5" stroke-width="3" fill="none"/>
         <!-- 가게 -->
         <rect x="150" y="120" width="500" height="200" rx="10" fill="#fff3dc" stroke="#e2c99f" stroke-width="4"/>
         <rect x="150" y="296" width="500" height="24" fill="#c98d58"/>
-        <rect x="132" y="104" width="536" height="26" rx="10" fill="#2f6f9f"/>
+        <rect x="132" y="104" width="536" height="26" rx="10" fill="#2E9B4F"/>
+        <path d="M128 110 Q128 96 146 96 H654 Q672 96 672 110 Q660 118 648 110 Q636 122 622 110 Q606 120 592 110 Q574 122 556 110 Q540 118 522 110 Q504 122 486 110 Q470 118 452 110 Q434 122 416 110 Q400 118 382 110 Q364 122 346 110 Q330 118 312 110 Q294 122 276 110 Q260 118 242 110 Q224 122 206 110 Q190 118 172 110 Q156 122 140 110 Q134 116 128 110Z" fill="#fff" stroke="#d6e6f5" stroke-width="2"/>
         <rect x="250" y="96" width="14" height="14" fill="#7a4a26"/><rect x="536" y="96" width="14" height="14" fill="#7a4a26"/>
-        <rect x="200" y="30" width="400" height="74" rx="20" fill="#e8573c" stroke="#fff" stroke-width="6"/>
+        <rect x="200" y="30" width="400" height="74" rx="20" fill="#E53935" stroke="#fff" stroke-width="6"/>
+        <path d="M206 44 Q206 26 226 26 H574 Q594 26 594 44 Q584 36 570 42 Q552 32 532 40 Q510 30 488 38 Q462 30 440 38 Q416 30 394 38 Q370 30 348 38 Q324 30 302 38 Q280 30 258 40 Q236 32 220 42 Q212 38 206 44Z" fill="#fff"/>
         <g transform="translate(222 44)">
           <path d="M2 14 Q4 40 24 41 Q44 40 46 14Z" fill="url(#tSteel)" stroke="#fff" stroke-width="2"/>
           <ellipse cx="24" cy="14" rx="23" ry="6" fill="#fbefc9" stroke="#fff" stroke-width="2"/>
@@ -725,12 +858,19 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
         <!-- 차양 -->
         <g>
           <path d="M160 132 H640 V160 H160Z" fill="#fff"/>
-          <g fill="#e8573c">
+          <g fill="#E53935">
             <rect x="160" y="132" width="40" height="28"/><rect x="240" y="132" width="40" height="28"/><rect x="320" y="132" width="40" height="28"/><rect x="400" y="132" width="40" height="28"/><rect x="480" y="132" width="40" height="28"/><rect x="560" y="132" width="40" height="28"/>
           </g>
           <g fill="#fff"><circle cx="180" cy="160" r="20"/><circle cx="260" cy="160" r="20"/><circle cx="340" cy="160" r="20"/><circle cx="420" cy="160" r="20"/><circle cx="500" cy="160" r="20"/><circle cx="580" cy="160" r="20"/></g>
-          <g fill="#e8573c"><path d="M160 160 a20 20 0 0 0 40 0Z"/><path d="M240 160 a20 20 0 0 0 40 0Z"/><path d="M320 160 a20 20 0 0 0 40 0Z"/><path d="M400 160 a20 20 0 0 0 40 0Z"/><path d="M480 160 a20 20 0 0 0 40 0Z"/><path d="M560 160 a20 20 0 0 0 40 0Z"/></g>
+          <g fill="#E53935"><path d="M160 160 a20 20 0 0 0 40 0Z"/><path d="M240 160 a20 20 0 0 0 40 0Z"/><path d="M320 160 a20 20 0 0 0 40 0Z"/><path d="M400 160 a20 20 0 0 0 40 0Z"/><path d="M480 160 a20 20 0 0 0 40 0Z"/><path d="M560 160 a20 20 0 0 0 40 0Z"/></g>
           <g fill="#fff"><path d="M200 160 a20 20 0 0 0 40 0Z"/><path d="M280 160 a20 20 0 0 0 40 0Z"/><path d="M360 160 a20 20 0 0 0 40 0Z"/><path d="M440 160 a20 20 0 0 0 40 0Z"/><path d="M520 160 a20 20 0 0 0 40 0Z"/><path d="M600 160 a20 20 0 0 0 40 0Z"/></g>
+        </g>
+        <!-- ❄ 처마 전구 줄 -->
+        <path d="M160 184 Q200 196 240 184 T320 184 T400 184 T480 184 T560 184 T640 184" stroke="#3B2314" stroke-width="2.5" fill="none"/>
+        <g class="bulbs" stroke="#3B2314" stroke-width="1.5">
+          <ellipse cx="180" cy="194" rx="5" ry="7" fill="#E53935"/><ellipse cx="220" cy="194" rx="5" ry="7" fill="#2E9B4F" class="b2"/><ellipse cx="260" cy="194" rx="5" ry="7" fill="#ffc93c" class="b3"/><ellipse cx="300" cy="194" rx="5" ry="7" fill="#1FA595"/>
+          <ellipse cx="340" cy="194" rx="5" ry="7" fill="#E53935" class="b2"/><ellipse cx="380" cy="194" rx="5" ry="7" fill="#2E9B4F" class="b3"/><ellipse cx="420" cy="194" rx="5" ry="7" fill="#ffc93c"/><ellipse cx="460" cy="194" rx="5" ry="7" fill="#1FA595" class="b2"/>
+          <ellipse cx="500" cy="194" rx="5" ry="7" fill="#E53935" class="b3"/><ellipse cx="540" cy="194" rx="5" ry="7" fill="#2E9B4F"/><ellipse cx="580" cy="194" rx="5" ry="7" fill="#ffc93c" class="b2"/><ellipse cx="620" cy="194" rx="5" ry="7" fill="#1FA595" class="b3"/>
         </g>
         <!-- 창문 -->
         <rect x="180" y="196" width="140" height="92" rx="12" fill="#ffe7a3" stroke="#c98d58" stroke-width="7"/>
@@ -741,11 +881,21 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
         <!-- 문 + 포렴 -->
         <rect x="350" y="180" width="100" height="120" rx="8" fill="#8b5a35"/>
         <circle cx="438" cy="244" r="4" fill="#ffd96e"/>
-        <rect x="340" y="178" width="120" height="54" rx="4" fill="#2f4f7f"/>
+        <g transform="translate(400 262)"><circle r="17" fill="none" stroke="#2E9B4F" stroke-width="9"/><circle r="17" fill="none" stroke="#1E6E37" stroke-width="2" stroke-dasharray="3 6"/><circle cx="-10" cy="-10" r="3" fill="#E53935"/><circle cx="12" cy="-6" r="3" fill="#E53935"/><circle cx="2" cy="15" r="3" fill="#E53935"/><path d="M-8 -20 l8 6 l8 -6 l-2 10 l-6 -4 l-6 4z" fill="#E53935"/></g>
+        <rect x="340" y="178" width="120" height="54" rx="4" fill="#2E9B4F"/>
         <path d="M380 186 V232 M420 186 V232" stroke="#fff3dc" stroke-width="3"/>
         <text x="400" y="218" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="inherit">밀 면</text>
         <!-- 화분 -->
-        <g transform="translate(322 270)"><rect x="0" y="16" width="22" height="20" rx="4" fill="#d9734f"/><circle cx="11" cy="10" r="12" fill="#6cbf5a"/><circle cx="4" cy="16" r="7" fill="#58a948"/><circle cx="18" cy="15" r="7" fill="#58a948"/></g>
+        <g transform="translate(316 238)"><rect x="12" y="52" width="10" height="10" fill="#8b5a35"/><path d="M17 0 L34 26 H26 L38 46 H-4 L8 26 H0Z" fill="#2E9B4F" stroke="#1E6E37" stroke-width="2" stroke-linejoin="round"/><path d="M17 -6 l2 5 h5 l-4 3 l2 5 l-5 -3 l-5 3 l2 -5 l-4 -3 h5z" fill="#ffc93c"/><circle cx="12" cy="22" r="2.6" fill="#E53935"/><circle cx="24" cy="34" r="2.6" fill="#ffc93c"/><circle cx="8" cy="40" r="2.6" fill="#1FA595"/><circle cx="22" cy="16" r="2.2" fill="#fff"/></g>
+        <!-- 눈사람 -->
+        <g transform="translate(70 262)" stroke="#3B2314" stroke-width="2.5">
+          <circle cx="30" cy="46" r="26" fill="#fff"/><circle cx="30" cy="10" r="18" fill="#fff"/>
+          <path d="M14 -6 H46 L42 -8 V-26 H18 V-8Z" fill="#E53935" stroke-linejoin="round"/><rect x="10" y="-9" width="40" height="7" rx="3" fill="#fff"/>
+          <circle cx="24" cy="8" r="2" fill="#3B2314" stroke="none"/><circle cx="36" cy="8" r="2" fill="#3B2314" stroke="none"/><path d="M30 13 l12 3 l-12 2z" fill="#f5a04a" stroke-width="1.5"/>
+          <path d="M14 26 Q30 34 46 26 L46 31 Q30 39 14 31Z" fill="#2E9B4F"/><path d="M38 31 l4 16 h-7 l-2 -15z" fill="#2E9B4F"/>
+          <path d="M6 40 L-12 28 M54 40 L72 26" stroke="#8b5a35" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="30" cy="44" r="2.4" fill="#3B2314" stroke="none"/><circle cx="30" cy="56" r="2.4" fill="#3B2314" stroke="none"/>
+        </g>
         <!-- 육수 솥 -->
         <g transform="translate(676 250)">
           <rect x="-4" y="44" width="72" height="10" rx="4" fill="#7a4a26"/>
@@ -757,8 +907,12 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
           <path class="steam s3" d="M50 0 q-10 -14 0 -28 q10 -14 0 -28" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
         </g>
       </svg>
+      <div class="title-cast" aria-hidden="true">
+        <img src="images/boy.webp" alt="" class="tc-boy"><img src="images/girl.webp" alt="" class="tc-girl">
+        <img src="images/otter.webp" alt="" class="tc-otter"><img src="images/shark.webp" alt="" class="tc-shark">
+      </div>
     </div>
-    <h1 id="titleText"><span class="t1">밀면 불기 전에!</span><span class="t2">맞춤법 한 그릇</span></h1>
+    <h1 id="titleText"><span class="t1">밀면 불기 전에!</span><span class="t2">❄ 겨울 맞춤법 한 그릇</span></h1>
     <p class="subtitle">국수는 '불어요', 정답은 '맞혀요'!</p>
     <div class="menu-btns">
       <button class="btn primary" id="btnStart">🍜 게임 시작</button>
@@ -766,11 +920,13 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
       <button class="btn" id="btnHall">🏆 명예의 전당</button>
       <button class="btn blue" id="btnInstall" hidden>📲 앱으로 설치</button>
     </div>
+    <p class="event-mark">2026 부산교육한마당</p>
   </section>
 
   <!-- ② 이름 + 캐릭터 -->
   <section id="scrSetup" class="screen" aria-label="알바생 등록">
     <h2>🧾 알바생 등록</h2>
+    <p class="setup-sub">❄ 눈 오는 날, 밀면집 출근하기!</p>
     <div class="name-row">
       <label for="nameInput">내 이름(닉네임)</label>
       <input id="nameInput" type="text" maxlength="8" autocomplete="off" placeholder="1~8글자로 써 주세요" aria-describedby="nameHint">
@@ -802,7 +958,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
     <div class="bg" aria-hidden="true">
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6def6"/><stop offset="1" stop-color="#e3f6fd"/></linearGradient>
+          <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8d9f5"/><stop offset="1" stop-color="#eef7ff"/></linearGradient>
           <linearGradient id="gSteel" x1="0" x2="1"><stop offset="0" stop-color="#9eabb6"/><stop offset=".5" stop-color="#eef3f6"/><stop offset="1" stop-color="#9eabb6"/></linearGradient>
           <pattern id="gTile" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#e9f0f2"/><path d="M40 0 H0 V40" fill="none" stroke="#cfdbe0" stroke-width="2"/></pattern>
           <pattern id="gPlank" width="80" height="400" patternUnits="userSpaceOnUse"><rect width="80" height="400" fill="#dcae7a"/><path d="M0 0 V400" stroke="#c4935f" stroke-width="4"/></pattern>
@@ -811,6 +967,14 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
         <path d="M0 60 H1600" stroke="#f2e2c2" stroke-width="2"/>
         <rect width="1600" height="44" fill="#b97d47"/>
         <rect y="44" width="1600" height="10" fill="#9c6438"/>
+        <!-- ❄ 전구 줄 -->
+        <path d="M0 60 Q100 86 200 60 T400 60 T600 60 T800 60 T1000 60 T1200 60 T1400 60 T1600 60" stroke="#3B2314" stroke-width="3" fill="none"/>
+        <g class="bulbs" stroke="#3B2314" stroke-width="2">
+          <ellipse cx="50" cy="80" rx="8" ry="11" fill="#E53935"/><ellipse cx="150" cy="80" rx="8" ry="11" fill="#2E9B4F" class="b2"/><ellipse cx="250" cy="80" rx="8" ry="11" fill="#ffc93c" class="b3"/><ellipse cx="350" cy="80" rx="8" ry="11" fill="#1FA595"/>
+          <ellipse cx="450" cy="80" rx="8" ry="11" fill="#E53935" class="b2"/><ellipse cx="550" cy="80" rx="8" ry="11" fill="#2E9B4F" class="b3"/><ellipse cx="650" cy="80" rx="8" ry="11" fill="#ffc93c"/><ellipse cx="750" cy="80" rx="8" ry="11" fill="#1FA595" class="b2"/>
+          <ellipse cx="850" cy="80" rx="8" ry="11" fill="#E53935" class="b3"/><ellipse cx="950" cy="80" rx="8" ry="11" fill="#2E9B4F"/><ellipse cx="1050" cy="80" rx="8" ry="11" fill="#ffc93c" class="b2"/><ellipse cx="1150" cy="80" rx="8" ry="11" fill="#1FA595" class="b3"/>
+          <ellipse cx="1250" cy="80" rx="8" ry="11" fill="#E53935"/><ellipse cx="1350" cy="80" rx="8" ry="11" fill="#2E9B4F" class="b2"/><ellipse cx="1450" cy="80" rx="8" ry="11" fill="#ffc93c" class="b3"/><ellipse cx="1550" cy="80" rx="8" ry="11" fill="#1FA595"/>
+        </g>
         <!-- 전등 -->
         <g><path d="M300 54 V110 M800 54 V96 M1300 54 V110" stroke="#7a4a26" stroke-width="4"/>
           <path d="M270 140 a30 30 0 0 1 60 0Z" fill="#ffc93c"/><circle cx="300" cy="150" r="40" fill="#ffe9a0" opacity=".35"/>
@@ -832,14 +996,14 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
         <path d="M400 200 V290" stroke="#7d8b96" stroke-width="6" stroke-linecap="round"/><ellipse cx="400" cy="300" rx="18" ry="12" fill="#9eabb6"/>
         <g transform="translate(350 210)" stroke="#7d8b96" stroke-width="5" fill="none"><circle cx="-8" cy="8" r="8"/><circle cx="12" cy="8" r="8"/><path d="M-2 16 L10 62 M6 16 L-6 62" stroke-linecap="round"/></g>
         <!-- 포렴 -->
-        <rect x="90" y="180" width="380" height="64" rx="6" fill="#2f4f7f"/>
+        <rect x="90" y="180" width="380" height="64" rx="6" fill="#2E9B4F"/>
         <path d="M185 188 V244 M280 188 V244 M375 188 V244" stroke="#fbf1dc" stroke-width="4"/>
         <text x="280" y="228" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" font-family="inherit">주 방</text>
         <!-- 바다 창문 -->
         <rect x="560" y="160" width="460" height="290" rx="18" fill="#b97d47"/>
         <rect x="580" y="180" width="420" height="250" rx="8" fill="url(#gSky)"/>
-        <circle cx="920" cy="240" r="28" fill="#ffd96e"/>
-        <rect x="580" y="320" width="420" height="110" fill="#4fb0d8"/>
+        <g fill="#fff" opacity=".95"><ellipse cx="900" cy="226" rx="48" ry="16"/><ellipse cx="924" cy="214" rx="28" ry="16"/><ellipse cx="660" cy="206" rx="34" ry="12"/></g>
+        <rect x="580" y="320" width="420" height="110" fill="#5b9fcc"/>
         <!-- 광안대교 느낌 다리 -->
         <g stroke="#f4f7fa" stroke-width="4" fill="none">
           <path d="M580 318 H1000"/><path d="M700 318 V262 M880 318 V262" stroke-width="7"/>
@@ -850,22 +1014,27 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
         <g class="gull"><path d="M640 230 q12 -12 24 0 q12 -12 24 0" stroke="#4a5b6b" stroke-width="4.5" fill="none" stroke-linecap="round"/></g>
         <g class="gull g2"><path d="M760 260 q8 -8 16 0 q8 -8 16 0" stroke="#4a5b6b" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
         <path d="M790 180 V430 M580 305 H1000" stroke="#b97d47" stroke-width="8" opacity=".0"/>
+        <!-- 창밖에 내리는 눈 + 창틀에 쌓인 눈 -->
+        <g fill="#fff"><circle cx="610" cy="200" r="4"/><circle cx="700" cy="240" r="3"/><circle cx="760" cy="200" r="5"/><circle cx="830" cy="250" r="3"/><circle cx="870" cy="290" r="4"/><circle cx="960" cy="200" r="3"/><circle cx="980" cy="270" r="5"/><circle cx="640" cy="280" r="3"/><circle cx="720" cy="300" r="4"/><circle cx="930" cy="300" r="3"/></g>
+        <path d="M566 160 Q566 146 584 146 H996 Q1014 146 1014 160 Q1002 170 990 162 Q972 174 954 162 Q936 172 918 162 Q898 174 880 162 Q862 172 844 162 Q826 174 808 162 Q790 172 772 162 Q754 174 736 162 Q718 172 700 162 Q682 174 664 162 Q646 172 628 162 Q610 174 592 162 Q578 170 566 160Z" fill="#fff"/>
+        <rect x="574" y="428" width="432" height="14" rx="7" fill="#fff"/>
+
         <!-- 메뉴판 -->
         <rect x="1100" y="150" width="420" height="380" rx="20" fill="#5b3a29" stroke="#3f271b" stroke-width="8"/>
-        <rect x="1210" y="128" width="200" height="56" rx="14" fill="#e8573c" stroke="#fff" stroke-width="5"/>
+        <rect x="1210" y="128" width="200" height="56" rx="14" fill="#E53935" stroke="#fff" stroke-width="5"/>
         <text x="1310" y="168" text-anchor="middle" font-size="32" font-weight="900" fill="#fff" font-family="inherit">차림표</text>
         <g font-size="38" font-weight="800" fill="#fff8e6" font-family="inherit">
           <text x="1140" y="250">물밀면</text><text x="1480" y="250" text-anchor="end">7,000</text>
           <text x="1140" y="320">비빔밀면</text><text x="1480" y="320" text-anchor="end">7,500</text>
-          <text x="1140" y="390">왕만두</text><text x="1480" y="390" text-anchor="end">5,000</text>
-          <text x="1140" y="460">곱빼기</text><text x="1480" y="460" text-anchor="end">+1,000</text>
+          <text x="1140" y="390">따끈한 왕만두</text><text x="1480" y="390" text-anchor="end">5,000</text>
+          <text x="1140" y="460">만둣국</text><text x="1480" y="460" text-anchor="end">6,000</text>
         </g>
         <path d="M1140 268 H1480 M1140 338 H1480 M1140 408 H1480" stroke="#7a5442" stroke-width="2" stroke-dasharray="6 8"/>
         <!-- 벽 아래 나무판 -->
         <rect y="560" width="1600" height="340" fill="url(#gPlank)"/>
         <rect y="552" width="1600" height="16" fill="#9c6438"/>
         <!-- 화분 -->
-        <g transform="translate(1520 470)"><rect x="0" y="40" width="50" height="50" rx="8" fill="#d9734f"/><circle cx="25" cy="26" r="28" fill="#6cbf5a"/><circle cx="8" cy="40" r="16" fill="#58a948"/><circle cx="44" cy="38" r="16" fill="#58a948"/></g>
+        <g transform="translate(1514 400)"><rect x="24" y="148" width="18" height="16" fill="#8b5a35"/><rect x="14" y="160" width="38" height="24" rx="5" fill="#E53935"/><path d="M33 0 L62 46 H48 L72 86 H56 L82 132 H-16 L10 86 H-6 L18 46 H4Z" fill="#2E9B4F" stroke="#1E6E37" stroke-width="3" stroke-linejoin="round"/><path d="M33 -12 l4 9 h9 l-7 6 l3 9 l-9 -5 l-9 5 l3 -9 l-7 -6 h9z" fill="#ffc93c" stroke="#e0a800" stroke-width="1.5"/><g><circle cx="26" cy="40" r="5" fill="#E53935"/><circle cx="46" cy="70" r="5" fill="#ffc93c"/><circle cx="16" cy="96" r="5" fill="#1FA595"/><circle cx="56" cy="112" r="5" fill="#E53935"/><circle cx="30" cy="120" r="5" fill="#fff"/><circle cx="40" cy="30" r="4" fill="#fff"/></g></g>
       </svg>
     </div>
 
@@ -878,7 +1047,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
           <div class="gauge"><div id="gaugeFill"></div></div>
         </div>
       </div>
-      <div class="pill" aria-label="배달한 그릇 수">🍜 <b id="hudServed">0</b>/<span id="hudGoal">5</span></div>
+      <div class="pill prog" aria-label="주문 진행"><span id="hudIcon">🍜</span> <b id="hudServed">0</b>/<span id="hudGoal">5</span><small class="hud-total">전체 <b id="hudTotal">0</b>/<span id="hudTotalGoal">15</span></small></div>
       <div class="pill">점수 <b id="hudScore">0</b></div>
     </header>
 
@@ -892,6 +1061,10 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
         </div>
       </div>
       <div class="player idle" id="playerBox"></div>
+      <div class="judge" id="judgeBox" aria-live="polite">
+        <div class="judge-say" id="judgeSay">어서 오세요!</div>
+        <img src="images/shark.webp" alt="상어 심판" class="judge-img" id="judgeImg" draggable="false">
+      </div>
     </div>
 
     <div class="answers" id="answers">
@@ -914,11 +1087,11 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
     <div class="ov dim" id="stageOv" role="dialog" aria-modal="true"><div class="card" id="stageCard"></div></div>
   </section>
 
-  <!-- 🎉 엔딩 (5단계 모두 클리어) -->
+  <!-- 🎄 엔딩 (3단계 배달 끝) -->
   <section id="scrEnding" class="screen" aria-label="엔딩">
     <div class="end-stage" id="endStage">
       <div class="end-top">
-        <div class="end-ribbon">🎉 배달 완료!</div><br>
+        <div class="end-ribbon">🎄 오늘 배달 끝!</div><br>
         <p class="end-sub" id="endSub"></p>
       </div>
       <div class="end-crowd" id="endCrowd"></div>
@@ -993,141 +1166,30 @@ QUESTIONS.forEach((q, i) => {
    ===================================================================== */
 const INK = "#3b2a20";
 const CHARS = {
-  boy:   { name: "남학생", sub: "장난꾸러기", quote: "맞춤법은 나한테 맡겨!" },
+  boy:   { name: "남학생", sub: "장난꾸러기", quote: "추워도 맞춤법은 나한테 맡겨!" },
   girl:  { name: "여학생", sub: "반짝반짝", quote: "밀면 불기 전에 다 맞힐 거야!" },
-  shark: { name: "부캉이", sub: "아기 상어", quote: "부캉~ 바다처럼 시원하게 맞혀 볼게!" },
-  otter: { name: "온달이", sub: "아기 수달", quote: "온달이가 꼼꼼하게 찾아낼게!" },
+  shark: { name: "부캉이", sub: "상어 심판", quote: "부캉~ 정답인지 내가 딱 알려 줄게!" },
+  otter: { name: "온달이", sub: "아기 수달", quote: "목도리 하고 꼼꼼하게 찾아낼게!" },
 };
 const CHAR_IDS = Object.keys(CHARS);
 
-function eyesSVG(expr, style, y) {
-  if (expr === "happy") {
-    return `<g fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"><path d="M38 ${y + 2} Q45 ${y - 7} 52 ${y + 2}"/><path d="M68 ${y + 2} Q75 ${y - 7} 82 ${y + 2}"/></g>`;
-  }
-  if (expr === "surprised") {
-    return `<g><circle cx="45" cy="${y}" r="7" fill="#fff" stroke="${INK}" stroke-width="2.6"/><circle cx="75" cy="${y}" r="7" fill="#fff" stroke="${INK}" stroke-width="2.6"/>
-      <circle cx="45" cy="${y}" r="3.2" fill="${INK}"/><circle cx="75" cy="${y}" r="3.2" fill="${INK}"/>
-      <path d="M37 ${y - 13} Q44 ${y - 18} 51 ${y - 13} M69 ${y - 13} Q76 ${y - 18} 83 ${y - 13}" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`;
-  }
-  if (style === "sparkle") {
-    return `<g><ellipse cx="45" cy="${y}" rx="5.6" ry="6.8" fill="${INK}"/><ellipse cx="75" cy="${y}" rx="5.6" ry="6.8" fill="${INK}"/>
-      <circle cx="47" cy="${y - 2.5}" r="2.3" fill="#fff"/><circle cx="77" cy="${y - 2.5}" r="2.3" fill="#fff"/>
-      <circle cx="43.5" cy="${y + 2.8}" r="1.2" fill="#fff"/><circle cx="73.5" cy="${y + 2.8}" r="1.2" fill="#fff"/>
-      <path d="M39 ${y - 5} l-4 -3 M81 ${y - 5} l4 -3" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/></g>`;
-  }
-  return `<g><ellipse cx="45" cy="${y}" rx="4.4" ry="5.4" fill="${INK}"/><ellipse cx="75" cy="${y}" rx="4.4" ry="5.4" fill="${INK}"/>
-    <circle cx="46.6" cy="${y - 2}" r="1.7" fill="#fff"/><circle cx="76.6" cy="${y - 2}" r="1.7" fill="#fff"/></g>`;
-}
-function mouthSVG(id, expr) {
-  if (id === "shark") {
-    if (expr === "happy") return `<path d="M46 75 Q60 94 74 75Z" fill="#8a3434"/><path d="M48.5 75.5 L51.5 79.5 L54.5 76 L57.5 80 L60.5 76 L63.5 80 L66.5 76 L69.5 79.5 L72 75.5Z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M54 86 Q60 90 66 86" fill="#f28b82"/>`;
-    if (expr === "surprised") return `<ellipse cx="60" cy="81" rx="6.5" ry="7.5" fill="#8a3434"/><path d="M55.5 76 L58 79 L60.5 76 L63 79 L64.8 76.5" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>`;
-    return `<path d="M50 76 Q60 88 70 76Z" fill="#8a3434"/><path d="M51.5 76.3 L54.2 79.6 L57 76.6 L59.8 80 L62.6 76.6 L65.4 79.6 L68.4 76.3Z" fill="#fff" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>`;
-  }
-  if (id === "otter") {
-    const nose = `<ellipse cx="60" cy="73" rx="6" ry="4.2" fill="${INK}"/><ellipse cx="58" cy="71.8" rx="1.8" ry="1.1" fill="#fff" opacity=".7"/>`;
-    if (expr === "happy") return nose + `<path d="M53 79 Q60 91 67 79Z" fill="#c2453a"/><path d="M56 85 Q60 88 64 85" fill="#f28b82"/>`;
-    if (expr === "surprised") return nose + `<ellipse cx="60" cy="84" rx="4.5" ry="5.5" fill="#c2453a"/>`;
-    return nose + `<path d="M53 79 Q56.5 83.5 60 79 Q63.5 83.5 67 79" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  }
-  if (expr === "happy") return `<path d="M49 74 Q60 92 71 74Z" fill="#c2453a"/><path d="M54 83 Q60 88 66 83" fill="#f28b82"/>`;
-  if (expr === "surprised") return `<ellipse cx="60" cy="81" rx="5.2" ry="6.6" fill="#c2453a" stroke="${INK}" stroke-width="2"/>`;
-  if (id === "boy") return `<path d="M51 76 Q61 85 70 73" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M62 80 Q65 84 68 79" fill="#f28b82"/>`;
-  return `<path d="M52 76 Q60 84 68 76" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
-}
-
+/* ❄ 겨울버전: 캐릭터는 images 폴더의 그림을 써요.
+   그림을 바꾸려면 같은 이름(boy/girl/shark/otter.webp)으로 덮어쓰면 돼요.
+   expr(표정)은 그림이 하나라서 움직임(기쁨=점프, 놀람=흔들기)으로 나타내요. */
+const CHAR_IMG = { boy: "images/boy.webp", girl: "images/girl.webp", shark: "images/shark.webp", otter: "images/otter.webp" };
 function charSVG(id, expr = "normal", headOnly = false) {
-  const P = {
-    boy:   { skin: "#ffdcbc", shirt: "#5aa9e6", leg: "#4a5b78", hand: "#ffd0aa", shoe: "#5b3b2a" },
-    girl:  { skin: "#ffdcbc", shirt: "#f49ac1", leg: "#7a68c9", hand: "#ffd0aa", shoe: "#c2453a" },
-    shark: { skin: "#8fd3f4", shirt: "#8fd3f4", leg: "#79c4ea", hand: "#79c4ea", shoe: "#79c4ea" },
-    otter: { skin: "#a8754a", shirt: "#a8754a", leg: "#8a5d38", hand: "#8a5d38", shoe: "#8a5d38" },
-  }[id] || {};
-  let back = "", body = "", hair = "", extraFace = "";
-  /* 뒤쪽 요소 */
-  if (id === "girl") back += `<circle cx="15" cy="64" r="15" fill="#5b3825"/><circle cx="105" cy="64" r="15" fill="#5b3825"/>`;
-  if (id === "shark") back += `<path d="M84 118 Q106 108 112 92 Q108 114 117 128 Q100 126 86 132Z" fill="#6cc0ea"/><path d="M46 24 Q57 2 77 21Z" fill="#6cc0ea"/>`;
-  if (id === "otter") back += `<path d="M84 122 Q116 116 116 142 Q100 138 86 134Z" fill="#8a5d38"/><circle cx="21" cy="38" r="11" fill="#a8754a"/><circle cx="21" cy="38" r="5.5" fill="#e9cba7"/><circle cx="99" cy="38" r="11" fill="#a8754a"/><circle cx="99" cy="38" r="5.5" fill="#e9cba7"/>`;
-  /* 몸 */
-  const handsTogether = id === "otter" && expr !== "happy";
-  let arms;
-  if (expr === "happy") {
-    arms = `<ellipse cx="28" cy="86" rx="8" ry="14" fill="${P.shirt}" transform="rotate(-38 28 86)"/><ellipse cx="92" cy="86" rx="8" ry="14" fill="${P.shirt}" transform="rotate(38 92 86)"/>
-      <circle cx="20" cy="75" r="6.8" fill="${P.hand}"/><circle cx="100" cy="75" r="6.8" fill="${P.hand}"/>`;
-  } else if (handsTogether) {
-    arms = `<ellipse cx="45" cy="102" rx="7" ry="13" fill="${P.shirt}" transform="rotate(-48 45 102)"/><ellipse cx="75" cy="102" rx="7" ry="13" fill="${P.shirt}" transform="rotate(48 75 102)"/>
-      <circle cx="55" cy="110" r="6.5" fill="${P.hand}"/><circle cx="65" cy="110" r="6.5" fill="${P.hand}"/>`;
-  } else {
-    arms = `<ellipse cx="31" cy="106" rx="8" ry="14" fill="${P.shirt}" transform="rotate(22 31 106)"/><ellipse cx="89" cy="106" rx="8" ry="14" fill="${P.shirt}" transform="rotate(-22 89 106)"/>
-      <circle cx="26" cy="118" r="6.8" fill="${P.hand}"/><circle cx="94" cy="118" r="6.8" fill="${P.hand}"/>`;
-  }
-  const legs = `<rect x="44" y="126" width="13" height="16" rx="6" fill="${P.leg}"/><rect x="63" y="126" width="13" height="16" rx="6" fill="${P.leg}"/>
-    <ellipse cx="50" cy="143" rx="9.5" ry="4.8" fill="${P.shoe}"/><ellipse cx="70" cy="143" rx="9.5" ry="4.8" fill="${P.shoe}"/>`;
-  body = legs + `<rect x="32" y="88" width="56" height="46" rx="22" fill="${P.shirt}"/>` +
-    `<path d="M41 96 H79 V124 Q79 133 70 133 H50 Q41 133 41 124Z" fill="#fffdf6" stroke="#ecdcc4" stroke-width="2"/>` +
-    `<path d="M41 104 H33 M79 104 H87" stroke="#ecdcc4" stroke-width="3" stroke-linecap="round"/>` +
-    `<rect x="51" y="112" width="18" height="11" rx="4" fill="#ffcf9e"/><path d="M55 116 Q60 121 65 116" stroke="#e8573c" stroke-width="2" fill="none" stroke-linecap="round"/>` +
-    arms;
-  /* 머리 */
-  let head = `<circle cx="60" cy="58" r="40" fill="${P.skin}"/>`;
-  if (id === "shark") {
-    head += `<ellipse cx="60" cy="80" rx="27" ry="15.5" fill="#eefaff"/>
-      <path d="M24 64 q-3 4 0 8 M28 61 q-3 5 0 10 M96 64 q3 4 0 8 M92 61 q3 5 0 10" stroke="#5aa9d6" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  }
-  if (id === "otter") {
-    head += `<ellipse cx="60" cy="79" rx="18" ry="12.5" fill="#f3e0c6"/>`;
-    extraFace = `<path d="M43 77 L29 73 M43 81 L28 82 M77 77 L91 73 M77 81 L92 82" stroke="#6b4a2f" stroke-width="1.6" stroke-linecap="round"/>`;
-  }
-  if (id === "boy") hair = `<path d="M21 54 Q25 40 37 41 L40 50 Q46 41 54 44 L56 51 Q62 42 70 45 L72 50 Q80 41 88 44 Q96 46 99 54 Q98 37 60 35 Q22 37 21 54Z" fill="#4a3020"/>`;
-  if (id === "girl") hair = `<path d="M21 57 Q23 40 42 43 Q51 50 60 44 Q69 50 78 43 Q97 40 99 57 Q99 35 60 34 Q21 35 21 57Z" fill="#5b3825"/>
-      <circle cx="26" cy="54" r="4.5" fill="#ff6fa3"/><circle cx="94" cy="54" r="4.5" fill="#ff6fa3"/>`;
-  /* 두건 */
-  const bandana = `<path d="M19 56 Q18 16 60 16 Q102 16 101 56 Q84 40 60 40 Q36 40 19 56Z" fill="#e8573c"/>
-    <path d="M22 50 Q36 37 60 37 Q84 37 98 50" stroke="#c2412a" stroke-width="2" fill="none"/>
-    <g fill="#fff" opacity=".9"><circle cx="40" cy="28" r="2.6"/><circle cx="60" cy="23" r="2.6"/><circle cx="80" cy="28" r="2.6"/><circle cx="50" cy="34" r="2"/><circle cx="70" cy="34" r="2"/><circle cx="30" cy="40" r="2"/><circle cx="90" cy="40" r="2"/></g>
-    <path d="M97 42 Q112 32 115 42 Q107 47 98 46Z" fill="#d34a30"/><path d="M98 47 Q111 52 109 62 Q101 57 97 50Z" fill="#d34a30"/><circle cx="99" cy="45" r="4" fill="#c2412a"/>`;
-  const eyeY = id === "otter" ? 62 : 64;
-  const cheeks = `<ellipse cx="33" cy="74" rx="7" ry="4.5" fill="#ff8fa6" opacity=".55"/><ellipse cx="87" cy="74" rx="7" ry="4.5" fill="#ff8fa6" opacity=".55"/>`;
-  const face = eyesSVG(expr, id === "girl" ? "sparkle" : "", eyeY) + cheeks + mouthSVG(id, expr) + extraFace;
-  const vb = headOnly ? "0 10 120 96" : "0 0 120 150";
-  return `<svg viewBox="${vb}" class="char ex-${expr}" aria-hidden="true" overflow="visible">${back}${headOnly ? "" : body}${head}${hair}${bandana}${face}</svg>`;
+  const src = CHAR_IMG[id] || CHAR_IMG.boy;
+  return `<img src="${src}" alt="" class="char ex-${expr}${headOnly ? " head" : ""}" draggable="false">`;
 }
 
 const CUSTOMERS = {
-  grandma: { name: "할머니 손님" }, uncle: { name: "아저씨 손님" }, kid: { name: "꼬마 손님" }, gull: { name: "갈매기 손님" },
+  grandma: { name: "단골 할머니" }, uncle: { name: "항구 아저씨" }, gull: { name: "부산 갈매기" },
 };
 const CUST_IDS = Object.keys(CUSTOMERS);
+/* ❄ 겨울버전: 손님과 사장님도 images 폴더의 그림을 써요 (boss = 밀면집 사장님) */
+const CUST_IMG = { grandma: "images/grandma.webp", uncle: "images/uncle.webp", gull: "images/gull.webp", boss: "images/boss.webp" };
 function custSVG(id) {
-  const cheeks = (y) => `<ellipse cx="50" cy="${y}" rx="7" ry="4.5" fill="#ff8fa6" opacity=".5"/><ellipse cx="90" cy="${y}" rx="7" ry="4.5" fill="#ff8fa6" opacity=".5"/>`;
-  if (id === "grandma") return `<svg viewBox="0 0 140 150" aria-hidden="true">
-    <rect x="26" y="96" width="88" height="64" rx="32" fill="#9b7fc9"/><path d="M56 98 L70 122 L84 98Z" fill="#fff"/>
-    <circle cx="70" cy="22" r="13" fill="#cfcfd8"/><circle cx="70" cy="62" r="36" fill="#ffdcbc"/>
-    <path d="M34 62 Q33 25 70 25 Q107 25 106 62 Q98 40 70 40 Q42 40 34 62Z" fill="#dcdce4"/>
-    <path d="M50 68 Q56 63 62 68 M78 68 Q84 63 90 68" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <g fill="none" stroke="#a0784f" stroke-width="2.6"><circle cx="56" cy="67" r="10"/><circle cx="84" cy="67" r="10"/><path d="M66 66 h8"/></g>
-    ${cheeks(80)}<path d="M61 84 Q70 91 79 84" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-  if (id === "uncle") return `<svg viewBox="0 0 140 150" aria-hidden="true">
-    <rect x="22" y="96" width="96" height="64" rx="32" fill="#5bb27a"/><path d="M56 98 L70 116 L84 98Z" fill="#fff"/>
-    <path d="M30 100 Q50 110 46 150 H34 Q30 120 30 100Z" fill="#fff" opacity=".85"/>
-    <circle cx="70" cy="62" r="36" fill="#f4c9a0"/>
-    <path d="M34 58 Q35 27 70 27 Q105 27 106 58 Q101 42 92 40 Q70 33 48 40 Q39 42 34 58Z" fill="#2d2420"/>
-    <path d="M48 56 h12 M80 56 h12" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
-    <circle cx="55" cy="66" r="4" fill="${INK}"/><circle cx="85" cy="66" r="4" fill="${INK}"/>
-    ${cheeks(76)}<path d="M55 81 Q63 74 70 79 Q77 74 85 81 Q77 85 70 82 Q63 85 55 81Z" fill="${INK}"/>
-    <path d="M62 88 Q70 93 78 88" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-  if (id === "kid") return `<svg viewBox="0 0 140 150" aria-hidden="true">
-    <rect x="30" y="98" width="80" height="62" rx="30" fill="#f5a04a"/><rect x="30" y="118" width="80" height="8" fill="#fff" opacity=".7"/>
-    <circle cx="70" cy="64" r="34" fill="#ffdcbc"/>
-    <path d="M36 56 Q36 26 70 26 Q104 26 104 56Z" fill="#ffc93c"/><path d="M62 54 Q95 46 122 58 Q96 62 70 58Z" fill="#f2b51c"/><circle cx="70" cy="28" r="4" fill="#e8573c"/>
-    <ellipse cx="57" cy="68" rx="5" ry="6" fill="${INK}"/><ellipse cx="83" cy="68" rx="5" ry="6" fill="${INK}"/><circle cx="59" cy="66" r="2" fill="#fff"/><circle cx="85" cy="66" r="2" fill="#fff"/>
-    ${cheeks(79)}<path d="M62 82 Q70 90 78 82" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-  return `<svg viewBox="0 0 140 150" aria-hidden="true">
-    <ellipse cx="70" cy="122" rx="42" ry="38" fill="#fff" stroke="#dfe6ec" stroke-width="3"/>
-    <path d="M30 108 Q14 136 40 150 Q44 128 42 108Z" fill="#a9b5bf"/><path d="M110 108 Q126 136 100 150 Q96 128 98 108Z" fill="#a9b5bf"/>
-    <circle cx="70" cy="64" r="34" fill="#fff" stroke="#dfe6ec" stroke-width="3"/>
-    <path d="M46 38 Q70 22 94 38 L90 46 Q70 36 50 46Z" fill="#fff" stroke="#2f6f9f" stroke-width="3"/><rect x="50" y="42" width="40" height="6" rx="3" fill="#2f6f9f"/>
-    <circle cx="57" cy="62" r="4.4" fill="${INK}"/><circle cx="83" cy="62" r="4.4" fill="${INK}"/><circle cx="58.5" cy="60.5" r="1.6" fill="#fff"/><circle cx="84.5" cy="60.5" r="1.6" fill="#fff"/>
-    ${cheeks(74)}<path d="M58 72 Q70 66 82 72 L70 92Z" fill="#ffc93c" stroke="#e5a91a" stroke-width="2" stroke-linejoin="round"/><circle cx="74" cy="82" r="3" fill="#e8573c"/></svg>`;
+  return `<img src="${CUST_IMG[id] || CUST_IMG.grandma}" alt="" class="cust-img" draggable="false">`;
 }
 
 let bowlUid = 0;
@@ -1294,7 +1356,12 @@ const G = {
   level: 0, score: 0, correct: 0, wrong: 0, stars: [], wrongList: [], used: new Set(), lastQid: -1,
   remaining: 60, served: 0, combo: 0, state: "idle", cur: null, lastSec: 0, lastCust: "",
   pause: new Set(), pending: [], token: 0, snap: null, maxCleared: 0, allClear: false,
+  asked: 0, qno: 0, stageCorrect: 0, fbTok: 0,
 };
+const TOTAL_Q = () => CONFIG.levels.reduce((a, l) => a + l.goal, 0);      /* 한 판 문제 수 (15) */
+const doneBefore = () => CONFIG.levels.slice(0, G.level).reduce((a, l) => a + l.goal, 0);
+/* 받침에 따라 '이에요/예요' */
+const ieyo = w => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? "이에요" : "예요"; };
 let currentScreen = "title";
 const lv = () => CONFIG.levels[G.level];
 const DIFF_IDS = Object.keys(CONFIG.difficulties);
@@ -1310,6 +1377,8 @@ function showScreen(name) {
   $$(".screen").forEach(s => s.classList.remove("active"));
   $("#scr" + name[0].toUpperCase() + name.slice(1)).classList.add("active");
   const inGame = name === "game";
+  document.body.classList.toggle("in-game", inGame);
+  if (name !== "result") stopIdleReset();
   $("#btnHelp").hidden = !inGame;
   $("#btnPause").hidden = !inGame;
   if (!inGame && Sound.ready) Sound.play("calm");
@@ -1468,12 +1537,12 @@ $("#btnSpiceGo").addEventListener("click", () => {
 const HOWTO = [
   { art: () => `<div style="width:120px;height:130px">${custSVG("grandma")}</div><div class="mini-choice"><span class="ok">설거지</span><b>VS</b><span>설겆이</span></div>`,
     text: "손님이 주문서를 내밀어요!<br>두 낱말 중 <b>맞는 맞춤법</b>을 골라요." },
-  { art: () => `<div style="width:110px">${bowlSVG(0)}</div><div class="big-emoji">➡</div><div style="width:110px;height:120px;position:relative">${custSVG("kid")}<div style="position:absolute;top:-10px;left:40%;font-size:38px;color:#ff4d7a">♥</div></div>`,
+  { art: () => `<div style="width:110px">${bowlSVG(0)}</div><div class="big-emoji">➡</div><div style="width:110px;height:120px;position:relative">${custSVG("gull")}<div style="position:absolute;top:-10px;left:40%;font-size:38px;color:#ff4d7a">♥</div></div>`,
     text: "정답이면 밀면이 쏙~ 손님에게 배달!<br>다음 문제로 넘어가요." },
-  { art: () => `<div style="width:120px">${charSVG(G.char || "otter", "surprised")}</div><div class="big-emoji">⏱</div><div style="font-size:54px;color:#d0281c">-${D().wrongPenalty}초</div>`,
-    text: () => `틀리면 정답과 이유를 알려 줘요.<br>대신 <b>시간이 ${D().wrongPenalty}초 줄어요</b>.` },
+  { art: () => `<div style="width:120px;height:100%">${charSVG("shark", "normal")}</div><div class="big-emoji">⏱</div><div style="font-size:54px;color:#d0281c">-${D().wrongPenalty}초</div>`,
+    text: () => `틀려도 괜찮아요! 상어 심판이 정답과 이유를 알려 주면<br><b>바로 다음 문제</b>로 넘어가요. 대신 시간이 ${D().wrongPenalty}초 줄어요.` },
   { art: () => `<div style="width:100px">${bowlSVG(0)}</div><div class="big-emoji">➡</div><div style="width:130px">${bowlSVG(1, { face: true })}</div>`,
-    text: () => `${D().time}초 안에 목표 그릇 수를 채우면 다음 단계!<br><b>밀면이 불기 전에</b> 서둘러요!` },
+    text: () => `${CONFIG.levels.map(l => l.icon + " " + esc(l.name)).join(" → ")}<br>단계마다 주문 ${CONFIG.levels[0].goal}개, 모두 <b>${TOTAL_Q()}문제</b>! 단계마다 ${D().time}초, <b>밀면이 불기 전에</b> 서둘러요!` },
   { art: () => DIFF_IDS.map(id => `<div style="width:96px;text-align:center"><div style="font-size:22px">${chili(id)}</div>${bowlSVG(0, { spice: DIFF(id).chili })}</div>`).join(""),
     text: () => `<b>${DIFF_IDS.map(id => chili(id) + " " + esc(DIFF(id).name)).join(" · ")}!</b><br>양념 맵기를 골라 어려운 정도를 정해요.` },
 ];
@@ -1514,6 +1583,7 @@ Sound.setUrgency(() => {
 
 function startGame() {
   Object.assign(G, { level: 0, score: 0, correct: 0, wrong: 0, stars: [], wrongList: [], used: new Set(), lastQid: -1, maxCleared: 0, allClear: false });
+  G.lastEntry = null;
   G.pause.clear();
   const bg = $(".bg"); if (bg.parentElement.id !== "scrGame") $("#scrGame").prepend(bg);
   $("#playerBox").innerHTML = charSVG(G.char, "normal");
@@ -1527,6 +1597,8 @@ function startStage() {
   G.snap = { score: G.score, correct: G.correct, wrong: G.wrong };
   G.remaining = G.practice ? Infinity : D().time;
   G.served = 0; G.combo = 0; G.state = "intro"; G.lastSec = Math.ceil(D().time);
+  G.asked = 0; G.qno = 0; G.stageCorrect = 0; G.fbTok++;
+  judgeSay("", `${lv().icon} ${lv().name} 주문 받으러 가요!`);
   hideOv("stageOv"); hideOv("pauseOv");
   $("#bubble").style.visibility = "hidden";
   setOptsEnabled(false);
@@ -1535,9 +1607,9 @@ function startStage() {
   $("#custBox").innerHTML = "";
   setPlayer("normal");
   updateHud(); updateTimerUI(true);
-  $("#introCard").innerHTML = `<div class="lv">${chili(G.diff)} ${esc(D().name)} · ${G.level + 1}단계${G.practice ? " · 연습" : ""}</div><div class="mn">${esc(lv().name)}</div>
+  $("#introCard").innerHTML = `<div class="intro-boss">${custSVG("boss")}<span>${G.level === 0 ? "눈 오는 날 출근 고마워!" : "다음 주문도 부탁해!"}</span></div><div class="lv">${chili(G.diff)} ${esc(D().name)} · ${G.level + 1}단계${G.practice ? " · 연습" : ""}</div><div class="mn">${esc(lv().name)}</div>
     <div class="gl" style="color:var(--yellow)">📋 ${esc(stageTheme())}</div>
-    <div class="gl">목표: 🍜 ${lv().goal}그릇${G.practice ? "" : ` / ${D().time}초`}</div>`;
+    <div class="gl">주문 ${lv().icon} ${lv().goal}개${G.practice ? "" : ` · ${D().time}초`}</div>`;
   const ic = $("#introCard"); ic.style.animation = "none"; void ic.offsetWidth; ic.style.animation = "";
   showOv("introOv");
   Sound.play("game");
@@ -1556,6 +1628,7 @@ function later(fn, ms) {
 function applyPause() {
   const paused = G.pause.size > 0;
   Sound.setPaused(paused && currentScreen === "game");
+  $("#scrGame").classList.toggle("paused", paused);
   const hideQ = G.pause.has("menu");
   $("#bubble").classList.toggle("sr-hidden", hideQ);
   $(".order").style.visibility = hideQ ? "hidden" : "";
@@ -1613,6 +1686,7 @@ function pickQuestion() {
 function nextQuestion() {
   if (G.state === "ended") return;
   const q = pickQuestion();
+  G.qno = G.asked + 1;
   const leftIsAnswer = Math.random() < 0.5;
   G.cur = { q, leftIsAnswer };
   let c; do { c = CUST_IDS[rand(CUST_IDS.length)]; } while (c === G.lastCust && CUST_IDS.length > 1);
@@ -1636,8 +1710,22 @@ function nextQuestion() {
   R.setAttribute("aria-label", "2번 " + $(".txt", R).textContent);
   [L, R].forEach(o => { o.classList.remove("correct", "wrong", "dim"); $(".mark", o).textContent = ""; });
   setPlayer("normal");
+  judgeSay("", G.qno === 1 ? "주문 들어왔어요!" : G.qno === lv().goal ? "마지막 주문이에요!" : "다음 주문이에요!");
+  updateHud();
   G.state = "question";
   setOptsEnabled(true);
+}
+/* 상어 심판 말풍선: mood = "yes"(정답) / "no"(오답) / ""(보통) */
+function judgeSay(mood, text) {
+  const box = $("#judgeBox"); if (!box) return;
+  box.classList.remove("yes", "no"); void box.offsetWidth;
+  if (mood) box.classList.add(mood);
+  const say = $("#judgeSay"); say.textContent = text;
+  say.style.animation = "none"; void say.offsetWidth; say.style.animation = "";
+}
+/* 한 문제가 끝나면: 5문제를 다 냈으면 단계 끝, 아니면 다음 문제 */
+function advance() {
+  if (G.asked >= lv().goal) stageClear(); else nextQuestion();
 }
 function setOptsEnabled(b) { $("#optL").disabled = !b; $("#optR").disabled = !b; }
 function setPlayer(expr) {
@@ -1666,9 +1754,10 @@ function answer(side) {
   else $("#qText").innerHTML = `<span class="answer-big">✔ ${esc(q.answer)}</span>`;
   const tip = $("#tipText");
 
+  G.asked++;
   if (ok) {
     other.classList.add("dim");
-    G.served++; G.correct++; G.combo++;
+    G.served++; G.correct++; G.combo++; G.stageCorrect++;
     let gain = CONFIG.pointsPerCorrect;
     let bonus = 0;
     if (G.combo >= CONFIG.comboFrom) bonus = Math.min(CONFIG.comboBonusMax, CONFIG.comboBonus * (G.combo - CONFIG.comboFrom + 1));
@@ -1679,9 +1768,10 @@ function answer(side) {
     heart();
     popAt(chosen, `+${gain}`, "plus");
     if (bonus) setTimeout(() => popAt($("#hudScore"), `${G.combo}연속! +${bonus}`, "combo"), 200);
-    tip.className = "tip good show"; tip.innerHTML = `✔ 딩동! 정답이에요!`;
+    tip.className = "tip good show"; tip.innerHTML = `✔ 정답! ${esc(lv().name)} ${esc(lv().unit || "한 그릇")} 배달 완료!`;
+    judgeSay("yes", "딩동댕! 정답!");
     updateHud();
-    later(() => { if (G.served >= lv().goal) stageClear(); else nextQuestion(); }, CONFIG.correctDelay);
+    later(advance, CONFIG.correctDelay);
   } else {
     chosen.classList.add("wrong"); $(".mark", chosen).textContent = "✘";
     G.wrong++; G.combo = 0;
@@ -1689,14 +1779,27 @@ function answer(side) {
     Sound.sfx("boop");
     setPlayer("surprised");
     tip.className = "tip bad show";
-    tip.innerHTML = `<b>✘ 정답은 ‘${esc(q.answer)}’</b> — ${esc(q.tip)}`;
+    const last = G.asked >= lv().goal;
+    const nextLabel = last ? (G.level >= CONFIG.levels.length - 1 ? "결과 보기 ▶" : "단계 마치기 ▶") : "다음 문제 ▶";
+    tip.innerHTML = `<b>✘ 정답은 ‘${esc(q.answer)}’</b> — ${esc(q.tip)}
+      <div class="next-row"><button class="btn primary next-btn" id="btnNextQ">${nextLabel}</button>${CONFIG.wrongDelay > 0 ? `<div class="auto-bar" aria-hidden="true"><i style="animation-duration:${CONFIG.wrongDelay}ms"></i></div>` : ""}</div>`;
+    judgeSay("no", "앗, 아쉬워요!");
     if (!G.practice) {
       G.remaining = Math.max(0, G.remaining - D().wrongPenalty);
       popAt($("#timerBox"), `-${D().wrongPenalty}초`, "minus");
       updateTimerUI(true);
     }
     updateHud();
-    later(() => { if (!G.practice && G.remaining <= 0) timeUp(); else nextQuestion(); }, CONFIG.wrongDelay);
+    /* 오답: [다음 문제] 버튼을 누르거나, 막대가 다 차면(일시정지 중엔 멈춤) 넘어가요 */
+    const myTok = ++G.fbTok;
+    const go = () => {
+      if (G.fbTok !== myTok || G.state !== "feedback" || G.pause.size) return;
+      G.fbTok++;
+      if (!G.practice && G.remaining <= 0) timeUp(); else advance();
+    };
+    $("#btnNextQ").addEventListener("click", go);
+    const bar = $("#tipText .auto-bar i");
+    if (bar) bar.addEventListener("animationend", go);
   }
 }
 
@@ -1732,8 +1835,11 @@ function heart() {
 function updateHud() {
   $("#hudStage").innerHTML = `${chili(G.diff)} ${G.level + 1}단계`;
   $("#hudMenu").textContent = lv().name;
-  $("#hudServed").textContent = G.served;
+  $("#hudIcon").textContent = lv().icon || "🍜";
+  $("#hudServed").textContent = G.qno;
   $("#hudGoal").textContent = lv().goal;
+  $("#hudTotal").textContent = doneBefore() + G.qno;
+  $("#hudTotalGoal").textContent = TOTAL_Q();
   $("#hudScore").textContent = G.score.toLocaleString("ko-KR");
 }
 let lastSwell = -1;
@@ -1773,46 +1879,76 @@ function loop(ts) {
 }
 requestAnimationFrame(loop);
 
-function stars(remain, total) {
-  if (G.practice) return 3;
-  const f = remain / total;
-  return f >= CONFIG.star3 ? 3 : f >= CONFIG.star2 ? 2 : 1;
+/* ❄ 겨울버전: 별은 그 단계에서 맞힌 개수로 정해요 (5개 ★★★ / 3개 이상 ★★ / 1개 이상 ★) */
+function stars(correct) {
+  return correct >= CONFIG.star3 ? 3 : correct >= CONFIG.star2 ? 2 : correct >= 1 ? 1 : 0;
 }
 function starHTML(n) {
   return [0, 1, 2].map(i => i < n ? `<span class="on" style="animation-delay:${0.3 + i * 0.25}s">★</span>` : `<span class="off">☆</span>`).join("");
 }
 
 function stageClear() {
-  G.state = "ended"; G.token++;
+  G.state = "ended"; G.token++; G.fbTok++;
   setOptsEnabled(false);
   const remain = G.practice ? 0 : Math.ceil(G.remaining);
   const bonus = remain * CONFIG.timeBonusPerSec;
   G.score += bonus;
-  const st = stars(G.remaining, D().time);
-  G.stars[G.level] = Math.max(G.stars[G.level] || 0, st);
+  showStageEnd({ bonus, remain, timeout: 0 });
+}
+
+/* 시간이 다 되면: 남은 문제는 오답으로 처리하고 다음 단계로 (한 판 15문제 유지) */
+function timeUp() {
+  if (G.state === "ended") return;
+  const wasQuestion = G.state === "question";
+  G.state = "ended"; G.token++; G.fbTok++;
+  setOptsEnabled(false);
+  /* 화면에 떠 있던 문제는 '시간 초과'로 틀린 문제에 넣어요 */
+  if (wasQuestion && G.cur && !G.wrongList.some(w => w.q.id === G.cur.q.id)) G.wrongList.push({ q: G.cur.q, picked: null, timeout: true });
+  const left = Math.max(0, lv().goal - G.asked);
+  G.wrong += left; G.asked = lv().goal; G.combo = 0;
+  $("#timerBowl").classList.remove("boil");
+  Sound.stop();
+  Sound.sfx("timeup");
+  setPlayer("surprised");
+  judgeSay("no", "땡! 시간이 다 됐어요");
+  setTimeout(() => showStageEnd({ bonus: 0, remain: 0, timeout: left }), 900);
+}
+
+/* 단계 사이 중간 화면: "1단계 배달 완료! 다음은 비빔밀면이에요" */
+function showStageEnd({ bonus, remain, timeout }) {
+  const st = stars(G.stageCorrect);
+  G.stars[G.level] = st;
   G.maxCleared = Math.max(G.maxCleared, G.level + 1);
   updateHud();
   $("#timerBowl").classList.remove("boil");
-  Sound.stop();
+  if (!timeout) Sound.stop();
   const last = G.level >= CONFIG.levels.length - 1;
-  Sound.sfx(last ? "bigfanfare" : "fanfare");
+  if (last) G.allClear = true;
+  const nx = CONFIG.levels[G.level + 1];
+  Sound.sfx(timeout ? "boop" : last ? "bigfanfare" : "fanfare");
+  const scene = timeout
+    ? `<h2>앗, 밀면이 불어 버렸어요!</h2><div class="sad-bowl" style="margin-top:20px">${bowlSVG(1.25, { face: true })}</div>
+       <p>시간이 다 돼서 남은 <b>${timeout}문제</b>는 오답으로 처리했어요.</p>`
+    : `<h2>🎉 ${G.level + 1}단계 배달 완료!</h2>
+       <div class="eat-scene">
+         <div class="who">${charSVG(G.char, "happy")}</div>
+         <div class="ebowl">${bowlSVG(0)}</div>
+         <svg class="noodle-line" viewBox="0 0 200 220"><path d="M100 140 Q92 120 100 104 Q108 92 100 84" stroke="#f3dc9a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+         <div class="slurp">후루룩~!</div>
+       </div>`;
+  const cheer = G.stageCorrect >= lv().goal ? "완벽해요! 모두 정답!" : G.stageCorrect >= CONFIG.star2 ? "잘했어요! 이 기세로!" : "괜찮아요, 다음 단계도 힘내요!";
   $("#stageCard").innerHTML = `
-    <h2>🎉 ${esc(G.name)} 알바생, ${G.level + 1}단계 통과!</h2>
-    <div class="eat-scene">
-      <div class="who">${charSVG(G.char, "happy")}</div>
-      <div class="ebowl">${bowlSVG(0)}</div>
-      <svg class="noodle-line" viewBox="0 0 200 220"><path d="M100 140 Q92 120 100 104 Q108 92 100 84" stroke="#f3dc9a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-      <div class="slurp">후루룩~!</div>
-    </div>
+    ${scene}
     <div class="stars" aria-label="별 ${st}개">${starHTML(st)}</div>
-    <p>${esc(lv().name)} ${G.served}그릇 배달 완료!</p>
-    ${G.practice ? "" : `<p class="bonus-line">남은 시간 ${remain}초 보너스 +${bonus}점 · 지금 점수 <b>${G.score.toLocaleString("ko-KR")}</b>점</p>`}
+    <p>${lv().icon} ${esc(lv().name)} 주문 ${lv().goal}개 중 <b>${G.stageCorrect}개</b> 정답!</p>
+    <div class="judge-cheer"><img src="images/shark.webp" alt="상어 심판"><span>${esc(cheer)}</span></div>
+    ${last ? "" : `<p class="next-menu">다음은 <b>${esc(nx.name)}</b>${ieyo(nx.name)} ${nx.icon}</p>`}
+    ${G.practice || !bonus ? "" : `<p class="bonus-line">남은 시간 ${remain}초 보너스 +${bonus}점 · 지금 점수 <b>${G.score.toLocaleString("ko-KR")}</b>점</p>`}
     <div class="btns">${last
-      ? `<button class="btn primary" id="btnNextStage">🎉 마지막 배달하러 가기!</button>`
+      ? `<button class="btn primary" id="btnNextStage">🎄 오늘 배달 마치기!</button>`
       : `<button class="btn primary" id="btnNextStage">다음 단계로 ▶</button><button class="btn" id="btnStageHome">🏠 처음으로</button>`}
     </div>`;
   showOv("stageOv");
-  if (last) G.allClear = true;
   $("#btnNextStage").addEventListener("click", () => {
     if (last) showEnding();
     else { G.level++; startStage(); }
@@ -1821,45 +1957,17 @@ function stageClear() {
   setTimeout(() => $("#btnNextStage").focus(), 50);
 }
 
-function timeUp() {
-  if (G.state === "ended") return;
-  G.state = "ended"; G.token++;
-  setOptsEnabled(false);
-  $("#timerBowl").classList.remove("boil");
-  Sound.stop();
-  Sound.sfx("timeup");
-  setPlayer("surprised");
-  setTimeout(() => {
-    $("#stageCard").innerHTML = `
-      <h2>앗, 밀면이 불어 버렸어요!</h2>
-      <div class="sad-bowl">${bowlSVG(1.25, { face: true })}</div>
-      <p>목표 ${lv().goal}그릇 중 <b>${G.served}그릇</b>을 배달했어요.<br>괜찮아요, ${G.level + 1}단계부터 다시 해 봐요!</p>
-      <div class="btns">
-        <button class="btn primary" id="btnRetry">🔁 다시 도전</button>
-        <button class="btn" id="btnFailHome">🏠 처음으로</button>
-        <button class="btn blue" id="btnFailResult">📋 결과 보고 복습하기</button>
-      </div>`;
-    showOv("stageOv");
-    $("#btnRetry").addEventListener("click", () => {
-      Object.assign(G, G.snap); /* 이 단계 시작 때 점수로 되돌리고 다시 */
-      startStage();
-    });
-    $("#btnFailHome").addEventListener("click", goHome);
-    $("#btnFailResult").addEventListener("click", finishGame);
-    $("#btnRetry").focus();
-  }, 900);
-}
-
 /* =====================================================================
    🎉 엔딩: 마지막 배달 → 손님들 박수
    ===================================================================== */
 const END_LINES = {
   grandma: "아이고, 우리 알바생 최고네!",
   uncle: "맞춤법도 밀면도 일등이야!",
-  kid: "나도 맞춤법 달인 될래!",
+  boss: "오늘 정말 수고 많았어! 🎄",
   gull: "끼룩! 최고의 알바생이야!",
 };
-const CLAP_COLOR = { grandma: "#ffdcbc", uncle: "#f4c9a0", kid: "#ffdcbc", gull: "#c9d2d9" };
+const CLAP_COLOR = { grandma: "#ffdcbc", uncle: "#f4c9a0", boss: "#ffdcbc", gull: "#c9d2d9" };
+const END_IDS = ["grandma", "uncle", "boss", "gull"]; /* 엔딩에서 박수 치는 사람들 (사장님 포함) */
 let endTimers = [];
 function showEnding() {
   G.token++; G.state = "idle";
@@ -1867,19 +1975,20 @@ function showEnding() {
   endTimers.forEach(clearTimeout); endTimers = [];
   const at = (ms, fn) => endTimers.push(setTimeout(() => { if (currentScreen === "ending") fn(); }, ms));
   $("#endStage").prepend($(".bg")); /* 밀면집 배경을 그대로 빌려 와요 */
-  $("#endSub").textContent = `${G.name} 알바생이 다섯 가지 밀면을 모두 배달했어요!`;
-  $("#endCrowd").innerHTML = CUST_IDS.map(id => `
+  $("#endSub").textContent = `${G.name} 알바생, ${TOTAL_Q()}문제 중 ${G.correct}개 정답! 따뜻하게 쉬어요`;
+  $("#endCrowd").innerHTML = END_IDS.map(id => `
     <div class="end-cust" data-id="${id}">
       ${custSVG(id)}
       <div class="clap" hidden><i style="background:${CLAP_COLOR[id]}"></i><i style="background:${CLAP_COLOR[id]}"></i><b>짝짝!</b></div>
       <div class="end-say">${END_LINES[id]}</div>
     </div>`).join("");
   $("#endPlayer").innerHTML = charSVG(G.char, "happy") + `<div class="held">${bowlSVG(0)}</div>`;
+  if (!$("#endJudge")) $("#endPlayer").insertAdjacentHTML("afterend", `<div class="end-judge" id="endJudge"><img src="images/shark.webp" alt="상어 심판"></div>`);
   const totalStars = G.stars.reduce((a, b) => a + (b || 0), 0);
   $("#endBadge").className = "end-badge";
   $("#endBadge").innerHTML = `
-    <div class="title-badge">${G.practice ? "🍎 연습 완주!" : esc(D().title)}</div>
-    <div class="end-stats">★ ${totalStars} / ${CONFIG.levels.length * 3} · ${G.score.toLocaleString("ko-KR")}점</div>
+    <div class="title-badge">${G.practice ? "🍎 연습 완주!" : G.correct >= 12 ? esc(D().title) : "☃ 수고했어요, 알바생!"}</div>
+    <div class="end-stats">⭕ ${G.correct} / ${TOTAL_Q()} · ★ ${totalStars} / ${CONFIG.levels.length * 3} · ${G.score.toLocaleString("ko-KR")}점</div>
     <button class="btn primary" id="btnEndNext">결과 보기 ▶</button>`;
   $("#btnEndNext").addEventListener("click", () => { endTimers.forEach(clearTimeout); endTimers = []; finishGame(); });
   showScreen("ending");
@@ -1891,7 +2000,7 @@ function showEnding() {
     confetti();
   });
   at(2600, () => Sound.sfx("applause"));
-  CUST_IDS.forEach((id, i) => at(1300 + i * 650, () => {
+  END_IDS.forEach((id, i) => at(1300 + i * 650, () => {
     const say = $(`#endCrowd .end-cust[data-id="${id}"] .end-say`);
     if (say) say.classList.add("show");
     Sound.sfx("pop");
@@ -1903,13 +2012,16 @@ function showEnding() {
   });
   at(4000, () => { $("#endBadge").classList.add("show"); $("#btnEndNext").focus(); });
   at(6500, () => Sound.play("calm"));
+  /* 부스용: 잠시 뒤 자동으로 결과 화면으로 */
+  if (CONFIG.endingAutoNext) at(CONFIG.endingAutoNext, () => { endTimers.forEach(clearTimeout); endTimers = []; finishGame(); });
 }
 
 /* =====================================================================
    ⑥ 결과 + 명예의 전당
    ===================================================================== */
 function today() { const d = new Date(); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; }
-function getHall() { const h = store.get("mm_hall", []); return Array.isArray(h) ? h : []; }
+const HALL_KEY = "mmw_hall"; /* 겨울버전 명예의 전당 (원본 기록과 따로 모아요) */
+function getHall() { const h = store.get(HALL_KEY, []); return Array.isArray(h) ? h : []; }
 
 function finishGame() {
   G.token++; G.state = "idle";
@@ -1919,11 +2031,11 @@ function finishGame() {
   const rate = tries ? Math.round(G.correct / tries * 100) : 0;
   let myEntry = null;
   if (!G.practice && G.score > 0) {
-    myEntry = { name: G.name, char: G.char, score: G.score, date: today(), stars: totalStars, stage: G.maxCleared, t: Date.now(), diff: G.diff };
+    myEntry = { name: G.name, char: G.char, score: G.score, date: today(), stars: totalStars, stage: G.maxCleared, ok: G.correct, total: TOTAL_Q(), t: Date.now(), diff: G.diff };
     const all = getHall(); all.push(myEntry);
     const keep = [];
     DIFF_IDS.forEach(id => keep.push(...sortHall(all.filter(h => entryDiff(h) === id)).slice(0, CONFIG.hallSize)));
-    store.set("mm_hall", keep);
+    store.set(HALL_KEY, keep);
   }
   G.lastEntry = myEntry;
   hallTab = G.diff;
@@ -1934,35 +2046,59 @@ function finishGame() {
         const sent = q.type === "sentence" && q.q.includes("___")
           ? q.q.split("___").map(esc).join(`<b class="ra">${esc(q.answer)}</b>`)
           : `<b class="ra">${esc(q.answer)}</b>`;
-        return `<li><div class="rq">✔ ${sent}</div><div>✘ 틀린 말: <span class="rw">${esc(q.wrong)}</span> → ✔ 맞는 말: <b class="ra">${esc(q.answer)}</b></div><div class="rt">💡 ${esc(q.tip)}</div></li>`;
+        return `<li><div class="rq">✔ ${sent}</div><div>${w.timeout ? "⏰ 시간 초과 · " : ""}✘ 틀린 말: <span class="rw">${esc(q.wrong)}</span> → ✔ 맞는 말: <b class="ra">${esc(q.answer)}</b></div><div class="rt">💡 ${esc(q.tip)}</div></li>`;
       }).join("")}</ul>`
     : `<div class="empty">틀린 문제가 하나도 없어요! 정말 꼼꼼해요 👏</div>`;
-  const head = G.allClear
-    ? `<div class="title-badge">${esc(D().title)}</div><h2>${esc(G.name)} 알바생, ${chili(G.diff)} ${esc(D().name)} 5단계 모두 클리어!</h2>${nextDiff ? `<div class="sub">다음엔 ${chili(nextDiff)} ${esc(DIFF(nextDiff).name)}에 도전해 볼까요?</div>` : ""}`
-    : `<h2>${esc(G.name)} 알바생, 오늘도 수고했어요!</h2><div class="sub">${chili(G.diff)} ${esc(D().name)} · ${G.maxCleared ? `${G.maxCleared}단계까지 통과했어요.` : "다음엔 1단계를 꼭 통과해 봐요!"}</div>`;
+  const great = G.correct >= 12;
+  const head = `${great ? `<div class="title-badge">${esc(D().title)}</div>` : ""}<h2>🎄 ${esc(G.name)} 알바생, 오늘 배달 끝!</h2>
+    <div class="sub">${chili(G.diff)} ${esc(D().name)} · 따뜻하게 쉬어요${great && nextDiff ? ` · 다음엔 ${chili(nextDiff)} ${esc(DIFF(nextDiff).name)}에 도전해 볼까요?` : ""}</div>`;
   $("#resWrap").innerHTML = `
-    <div class="res-head"><div class="who">${charSVG(G.char, G.allClear ? "happy" : "normal")}</div><div>${head}${G.practice ? `<div class="sub">🍎 연습 모드라서 기록은 저장하지 않았어요.</div>` : ""}</div></div>
+    <div class="res-head"><div class="who">${charSVG(G.char, "happy")}</div><div class="who">${charSVG("shark", "happy")}</div><div>${head}${G.practice ? `<div class="sub">🍎 연습 모드라서 기록은 저장하지 않았어요.</div>` : ""}</div></div>
     <div class="stats">
-      <div class="stat"><div class="k">총점</div><div class="v">${G.score.toLocaleString("ko-KR")}</div></div>
-      <div class="stat"><div class="k">정답 수</div><div class="v">${G.correct}개</div></div>
+      <div class="stat"><div class="k">맞힌 문제</div><div class="v">${G.correct}<small style="font-size:.5em">/${TOTAL_Q()}</small></div></div>
+      <div class="stat"><div class="k">점수</div><div class="v">${G.score.toLocaleString("ko-KR")}</div></div>
       <div class="stat"><div class="k">정답률</div><div class="v">${rate}%</div></div>
       <div class="stat"><div class="k">받은 별</div><div class="v">★ ${totalStars}<small style="font-size:.5em">/${CONFIG.levels.length * 3}</small></div></div>
     </div>
     <div class="panel"><h3>📝 이번 게임에서 틀린 문제 다시 보기 ${G.wrongList.length ? `(${G.wrongList.length}개)` : ""}</h3>${review}</div>
     <div class="panel"><h3>🏆 명예의 전당</h3><div class="hall-slot">${hallHTML(myEntry)}</div></div>
     <div class="res-btns">
-      ${G.allClear && nextDiff ? `<button class="btn primary" id="btnHarder">${chili(nextDiff)} ${esc(DIFF(nextDiff).name)} 도전!</button>` : ""}
-      <button class="btn ${G.allClear && nextDiff ? "" : "primary"}" id="btnAgain">🔁 같은 맛 다시 하기</button>
+      ${great && nextDiff ? `<button class="btn primary" id="btnHarder">${chili(nextDiff)} ${esc(DIFF(nextDiff).name)} 도전!</button>` : ""}
+      <button class="btn ${great && nextDiff ? "" : "primary"}" id="btnAgain">🔁 같은 맛 다시 하기</button>
       <button class="btn" id="btnPickSpice">${CHILI_SVG} 다른 맛 고르기</button>
       <button class="btn" id="btnResHome">🏠 처음으로</button>
-    </div>`;
+    </div>
+    <p class="idle-note" id="idleNote"></p>`;
   showScreen("result");
+  startIdleReset();
   $("#scrResult").scrollTop = 0;
   $("#btnAgain").addEventListener("click", startGame);
   $("#btnPickSpice").addEventListener("click", openSpice);
   const hb = $("#btnHarder"); if (hb) hb.addEventListener("click", () => { G.diff = nextDiff; store.set("mm_diff", nextDiff); startGame(); });
   $("#btnResHome").addEventListener("click", () => showScreen("title"));
-  if (G.allClear) confetti();
+  if (great) confetti();
+}
+
+/* 부스용 자동 초기화: 결과 화면에서 한동안 아무것도 안 누르면 처음 화면으로 */
+let idleTimer = null, idleDeadline = 0;
+const IDLE_EVENTS = ["pointerdown", "keydown", "wheel", "touchmove"];
+function bumpIdle() { idleDeadline = Date.now() + CONFIG.resultIdleReset; tickIdle(); }
+function tickIdle() {
+  const left = Math.ceil((idleDeadline - Date.now()) / 1000);
+  const note = $("#idleNote");
+  if (note) note.textContent = `${Math.max(0, left)}초 동안 누르지 않으면 처음 화면으로 돌아가요`;
+  if (left <= 0) { stopIdleReset(); $$(".modal.show").forEach(m => m.classList.remove("show")); showScreen("title"); }
+}
+function startIdleReset() {
+  stopIdleReset();
+  if (!CONFIG.resultIdleReset) return;
+  IDLE_EVENTS.forEach(ev => window.addEventListener(ev, bumpIdle, true));
+  bumpIdle();
+  idleTimer = setInterval(tickIdle, 500);
+}
+function stopIdleReset() {
+  clearInterval(idleTimer); idleTimer = null;
+  IDLE_EVENTS.forEach(ev => window.removeEventListener(ev, bumpIdle, true));
 }
 
 let hallTab = null;
@@ -1979,7 +2115,7 @@ function hallHTML(me) {
     <li class="${me && h.t === me.t && h.name === me.name ? "me" : ""}">
       <span class="rank">${medal(i)}</span>
       <span class="face">${charSVG(CHARS[h.char] ? h.char : "boy", "normal", true)}</span>
-      <span class="nm">${esc(h.name)}<small>${esc(h.date)} · ${h.stage >= CONFIG.levels.length ? esc(DIFF(tab).short) : (h.stage || 0) + "단계 통과"} · ★${h.stars || 0}</small></span>
+      <span class="nm">${esc(h.name)}<small>${esc(h.date)} · ⭕ ${h.ok ?? "-"}/${h.total || TOTAL_Q()} · ★${h.stars || 0}</small></span>
       <span class="sc">${Number(h.score).toLocaleString("ko-KR")}점</span>
     </li>`).join("")}</ol>`;
 }
@@ -1999,7 +2135,7 @@ $("#hallClose").addEventListener("click", closeHall);
 $("#hallOk").addEventListener("click", closeHall);
 
 function clearAll() {
-  store.set("mm_hall", []); refreshHallViews(); toast("명예의 전당 기록을 모두 지웠어요.");
+  store.set(HALL_KEY, []); refreshHallViews(); toast("명예의 전당 기록을 모두 지웠어요.");
   Sound.sfx("boop");
 }
 
@@ -2057,6 +2193,9 @@ document.addEventListener("keydown", e => {
     if (e.key === "ArrowLeft") $("#howtoPrev").click();
     return;
   }
+  if (currentScreen === "game" && G.state === "feedback" && !G.pause.size && $("#btnNextQ") && (e.key === "Enter" || e.key === " " || e.key === "ArrowRight")) {
+    e.preventDefault(); $("#btnNextQ").click(); return;
+  }
   if (currentScreen === "game" && G.state === "question" && !G.pause.size) {
     if (e.key === "ArrowLeft" || e.key === "1") { e.preventDefault(); $("#optL").click(); }
     else if (e.key === "ArrowRight" || e.key === "2") { e.preventDefault(); $("#optR").click(); }
@@ -2079,6 +2218,24 @@ $("#btnInstall").addEventListener("click", async () => {
   installEvt = null; $("#btnInstall").hidden = true;
 });
 window.addEventListener("appinstalled", () => { $("#btnInstall").hidden = true; toast("앱으로 설치했어요! 홈 화면의 아이콘으로 열어 보세요."); });
+
+/* ❄ 내리는 눈 */
+(function makeSnow() {
+  const box = document.createElement("div"); box.id = "snow"; box.setAttribute("aria-hidden", "true");
+  const n = Math.min(44, Math.round(window.innerWidth / 26));
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement("i");
+    f.textContent = i % 3 ? "•" : "❄";
+    f.style.left = (Math.random() * 100) + "vw";
+    f.style.fontSize = (i % 3 ? 6 + Math.random() * 8 : 12 + Math.random() * 12) + "px";
+    f.style.opacity = (0.55 + Math.random() * 0.45).toFixed(2);
+    f.style.setProperty("--dx", (Math.random() * 80 - 40).toFixed(0) + "px");
+    f.style.animationDuration = (9 + Math.random() * 10).toFixed(1) + "s";
+    f.style.animationDelay = (-Math.random() * 19).toFixed(1) + "s";
+    box.appendChild(f);
+  }
+  document.body.appendChild(box);
+})();
 
 /* 시작 */
 showScreen("title");

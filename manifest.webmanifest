@@ -1,18 +1,36 @@
 {
-  "name": "밀면 불기 전에! 맞춤법 한 그릇",
-  "short_name": "밀면 맞춤법",
-  "description": "초등학생용 맞춤법 VS 게임 — 밀면이 불기 전에 맞는 말을 골라요!",
+  "name": "밀면 불기 전에! 겨울 맞춤법 한 그릇",
+  "short_name": "겨울 맞춤법",
+  "description": "초등학생용 맞춤법 VS 게임 겨울버전 — 밀면이 불기 전에 맞는 말을 골라요! (2026 부산교육한마당)",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
   "orientation": "any",
-  "background_color": "#fff3dc",
-  "theme_color": "#e8573c",
+  "background_color": "#FFF6E5",
+  "theme_color": "#E53935",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
