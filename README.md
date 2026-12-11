@@ -14,6 +14,6 @@
 
 ## 그림 바꾸기
 `images` 폴더의 그림을 같은 이름으로 덮어쓰면 됩니다.
-boy·girl·otter·shark(알바생 4종), grandma·uncle·kid·gull(손님), boss(사장님)
+boy·girl·otter·buckang(알바생 4종, 앞치마), judge(상어 심판), grandma·uncle·kid·gull(손님), boss(사장님)
 
 파일을 고친 뒤 다시 올릴 때는 `sw.js`의 `CACHE` 이름 숫자를 하나 올려 주세요. (winter-v1 → winter-v2)

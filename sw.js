@@ -1,6 +1,6 @@
 /* 밀면 맞춤법 — 오프라인 저장(서비스 워커)
    게임 파일을 고친 뒤 다시 올릴 때는 아래 CACHE 이름의 숫자를 하나 올려 주세요. (v1 → v2) */
-const CACHE = "milmyeon-winter-v2";
+const CACHE = "milmyeon-winter-v3";
 const FILES = [
   "./",
   "./index.html",
@@ -11,7 +11,8 @@ const FILES = [
   "./icons/apple-touch-icon.png",
   "./images/boy.webp",
   "./images/girl.webp",
-  "./images/shark.webp",
+  "./images/judge.webp",
+  "./images/buckang.webp",
   "./images/otter.webp",
   "./images/grandma.webp",
   "./images/uncle.webp",

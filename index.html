@@ -377,7 +377,7 @@ button:focus-visible,input:focus-visible{outline:4px solid #2f7de1;outline-offse
 .char-card{position:relative;border:4px solid transparent;border-radius:26px;background:#fff;padding:10px 8px 12px;
   box-shadow:0 6px 0 #e3cfae;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;transition:transform .1s}
 .char-card:active{transform:translateY(3px)}
-.char-card .cc-art{width:min(100%,150px);aspect-ratio:120/150}
+.char-card .cc-art{width:min(100%,160px);aspect-ratio:1/1.08}
 .char-card .cc-art svg{width:100%;height:100%}
 .char-card .cc-name{font-size:clamp(20px,2.4vw,26px)}
 .char-card .cc-sub{font-size:15px;color:var(--ink-soft);margin-top:-4px}
@@ -730,7 +730,7 @@ body.in-game #snow i:nth-child(2n){display:none}
 .title-art{position:relative}
 .title-cast{position:absolute;left:0;right:0;bottom:0;height:46%;display:flex;justify-content:center;align-items:flex-end;gap:2%;pointer-events:none}
 .title-cast img{height:100%;width:auto;max-width:24%;object-fit:contain;object-position:bottom;animation:castbob 2.4s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 3px 0 rgba(59,35,20,.12))}
-.title-cast .tc-girl{animation-delay:.3s}.title-cast .tc-otter{animation-delay:.6s;height:88%}.title-cast .tc-shark{animation-delay:.9s;height:94%}
+.title-cast .tc-girl{animation-delay:.3s}.title-cast .tc-otter{animation-delay:.6s}.title-cast .tc-shark{animation-delay:.9s}
 .title-cast .tc-boy{margin-right:24%}
 @keyframes castbob{50%{transform:translateY(-6px) rotate(-1.5deg)}}
 .event-mark{margin:0;font-size:clamp(14px,1.7vw,17px);color:var(--ink-soft);letter-spacing:.06em;opacity:.85}
@@ -809,9 +809,18 @@ img.char{display:block;width:100%;height:100%;object-fit:contain;object-position
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
   #snow{display:none}
 }
+/* 금곡초 배너 (화면 위 가운데) */
+.school-banner{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:58;
+  background:linear-gradient(#5DAEE3,#3F93D2);color:#fff;font-size:clamp(13px,1.5vw,16px);letter-spacing:.02em;
+  padding:5px 16px;border-radius:9px;box-shadow:0 2px 0 rgba(20,60,110,.35);white-space:nowrap;pointer-events:none}
+@media (min-width:901px){body.in-game .hud{padding-top:44px}}
+@media (max-width:640px){.school-banner{left:calc(10px + env(safe-area-inset-left));transform:none;top:calc(16px + env(safe-area-inset-top));font-size:13px;padding:5px 10px}}
+.char-card .cc-art{position:relative}
+.char-card .cc-art img.char{position:absolute;inset:0;width:100%;height:100%}
 </style>
 </head>
 <body>
+<div class="school-banner" aria-label="금곡초등학교 GRIP">금곡초등학교 · GRIP</div>
 <div id="app">
 
   <!-- 공통 버튼 (오른쪽 위) -->
@@ -910,7 +919,7 @@ img.char{display:block;width:100%;height:100%;object-fit:contain;object-position
       </svg>
       <div class="title-cast" aria-hidden="true">
         <img src="images/boy.webp" alt="" class="tc-boy"><img src="images/girl.webp" alt="" class="tc-girl">
-        <img src="images/otter.webp" alt="" class="tc-otter"><img src="images/shark.webp" alt="" class="tc-shark">
+        <img src="images/otter.webp" alt="" class="tc-otter"><img src="images/buckang.webp" alt="" class="tc-shark">
       </div>
     </div>
     <h1 id="titleText"><span class="t1">밀면 불기 전에!</span><span class="t2">❄ 겨울 맞춤법 한 그릇</span></h1>
@@ -1064,7 +1073,7 @@ img.char{display:block;width:100%;height:100%;object-fit:contain;object-position
       <div class="player idle" id="playerBox"></div>
       <div class="judge" id="judgeBox" aria-live="polite">
         <div class="judge-say" id="judgeSay">어서 오세요!</div>
-        <img src="images/shark.webp" alt="상어 심판" class="judge-img" id="judgeImg" draggable="false">
+        <img src="images/judge.webp" alt="상어 심판" class="judge-img" id="judgeImg" draggable="false">
       </div>
     </div>
 
@@ -1169,15 +1178,16 @@ const INK = "#3b2a20";
 const CHARS = {
   boy:   { name: "남학생", sub: "장난꾸러기", quote: "추워도 맞춤법은 나한테 맡겨!" },
   girl:  { name: "여학생", sub: "반짝반짝", quote: "밀면 불기 전에 다 맞힐 거야!" },
-  shark: { name: "부캉이", sub: "상어 심판", quote: "부캉~ 정답인지 내가 딱 알려 줄게!" },
+  shark: { name: "부캉이", sub: "아기 상어", quote: "부캉~ 밀면 배달은 나한테 맡겨!" },
   otter: { name: "온달이", sub: "아기 수달", quote: "목도리 하고 꼼꼼하게 찾아낼게!" },
 };
 const CHAR_IDS = Object.keys(CHARS);
 
 /* ❄ 겨울버전: 캐릭터는 images 폴더의 그림을 써요.
-   그림을 바꾸려면 같은 이름(boy/girl/shark/otter.webp)으로 덮어쓰면 돼요.
+   그림을 바꾸려면 같은 이름(boy/girl/buckang/otter.webp)으로 덮어쓰면 돼요.
+   판정하는 상어 심판 그림은 judge.webp 예요.
    expr(표정)은 그림이 하나라서 움직임(기쁨=점프, 놀람=흔들기)으로 나타내요. */
-const CHAR_IMG = { boy: "images/boy.webp", girl: "images/girl.webp", shark: "images/shark.webp", otter: "images/otter.webp" };
+const CHAR_IMG = { boy: "images/boy.webp", girl: "images/girl.webp", shark: "images/buckang.webp", otter: "images/otter.webp" };
 function charSVG(id, expr = "normal", headOnly = false) {
   const src = CHAR_IMG[id] || CHAR_IMG.boy;
   return `<img src="${src}" alt="" class="char ex-${expr}${headOnly ? " head" : ""}" draggable="false">`;
@@ -1540,7 +1550,7 @@ const HOWTO = [
     text: "손님이 주문서를 내밀어요!<br>두 낱말 중 <b>맞는 맞춤법</b>을 골라요." },
   { art: () => `<div style="width:110px">${bowlSVG(0)}</div><div class="big-emoji">➡</div><div style="width:110px;height:120px;position:relative">${custSVG("kid")}<div style="position:absolute;top:-10px;left:40%;font-size:38px;color:#ff4d7a">♥</div></div>`,
     text: "정답이면 밀면이 쏙~ 손님에게 배달!<br>다음 문제로 넘어가요." },
-  { art: () => `<div style="width:120px;height:100%">${charSVG("shark", "normal")}</div><div class="big-emoji">⏱</div><div style="font-size:54px;color:#d0281c">-${D().wrongPenalty}초</div>`,
+  { art: () => `<div style="width:120px;height:100%"><img src="images/judge.webp" alt="" class="char" draggable="false"></div><div class="big-emoji">⏱</div><div style="font-size:54px;color:#d0281c">-${D().wrongPenalty}초</div>`,
     text: () => `틀려도 괜찮아요! 상어 심판이 정답과 이유를 알려 주면<br><b>바로 다음 문제</b>로 넘어가요. 대신 시간이 ${D().wrongPenalty}초 줄어요.` },
   { art: () => `<div style="width:100px">${bowlSVG(0)}</div><div class="big-emoji">➡</div><div style="width:130px">${bowlSVG(1, { face: true })}</div>`,
     text: () => `${CONFIG.levels.map(l => l.icon + " " + esc(l.name)).join(" → ")}<br>단계마다 주문 ${CONFIG.levels[0].goal}개, 모두 <b>${TOTAL_Q()}문제</b>! 단계마다 ${D().time}초, <b>밀면이 불기 전에</b> 서둘러요!` },
@@ -1942,7 +1952,7 @@ function showStageEnd({ bonus, remain, timeout }) {
     ${scene}
     <div class="stars" aria-label="별 ${st}개">${starHTML(st)}</div>
     <p>${lv().icon} ${esc(lv().name)} 주문 ${lv().goal}개 중 <b>${G.stageCorrect}개</b> 정답!</p>
-    <div class="judge-cheer"><img src="images/shark.webp" alt="상어 심판"><span>${esc(cheer)}</span></div>
+    <div class="judge-cheer"><img src="images/judge.webp" alt="상어 심판"><span>${esc(cheer)}</span></div>
     ${last ? "" : `<p class="next-menu">다음은 <b>${esc(nx.name)}</b>${ieyo(nx.name)} ${nx.icon}</p>`}
     ${G.practice || !bonus ? "" : `<p class="bonus-line">남은 시간 ${remain}초 보너스 +${bonus}점 · 지금 점수 <b>${G.score.toLocaleString("ko-KR")}</b>점</p>`}
     <div class="btns">${last
@@ -1985,7 +1995,7 @@ function showEnding() {
       <div class="end-say">${END_LINES[id]}</div>
     </div>`).join("");
   $("#endPlayer").innerHTML = charSVG(G.char, "happy") + `<div class="held">${bowlSVG(0)}</div>`;
-  if (!$("#endJudge")) $("#endPlayer").insertAdjacentHTML("afterend", `<div class="end-judge" id="endJudge"><img src="images/shark.webp" alt="상어 심판"></div>`);
+  if (!$("#endJudge")) $("#endPlayer").insertAdjacentHTML("afterend", `<div class="end-judge" id="endJudge"><img src="images/judge.webp" alt="상어 심판"></div>`);
   const totalStars = G.stars.reduce((a, b) => a + (b || 0), 0);
   $("#endBadge").className = "end-badge";
   $("#endBadge").innerHTML = `
@@ -2055,7 +2065,7 @@ function finishGame() {
   const head = `${great ? `<div class="title-badge">${esc(D().title)}</div>` : ""}<h2>🎄 ${esc(G.name)} 알바생, 오늘 배달 끝!</h2>
     <div class="sub">${chili(G.diff)} ${esc(D().name)} · 따뜻하게 쉬어요${great && nextDiff ? ` · 다음엔 ${chili(nextDiff)} ${esc(DIFF(nextDiff).name)}에 도전해 볼까요?` : ""}</div>`;
   $("#resWrap").innerHTML = `
-    <div class="res-head"><div class="who">${charSVG(G.char, "happy")}</div><div class="who">${charSVG("shark", "happy")}</div><div>${head}${G.practice ? `<div class="sub">🍎 연습 모드라서 기록은 저장하지 않았어요.</div>` : ""}</div></div>
+    <div class="res-head"><div class="who">${charSVG(G.char, "happy")}</div><div class="who"><img src="images/judge.webp" alt="상어 심판" class="char ex-happy" draggable="false"></div><div>${head}${G.practice ? `<div class="sub">🍎 연습 모드라서 기록은 저장하지 않았어요.</div>` : ""}</div></div>
     <div class="stats">
       <div class="stat"><div class="k">맞힌 문제</div><div class="v">${G.correct}<small style="font-size:.5em">/${TOTAL_Q()}</small></div></div>
       <div class="stat"><div class="k">점수</div><div class="v">${G.score.toLocaleString("ko-KR")}</div></div>
