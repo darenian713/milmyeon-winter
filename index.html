@@ -789,7 +789,7 @@ img.char{display:block;width:100%;height:100%;object-fit:contain;object-position
 .customer .cust-img{animation:nod 2.6s ease-in-out infinite;transform-origin:50% 95%}
 .customer.enter .cust-img{animation:enter .35s ease-out, nod 2.6s ease-in-out .35s infinite}
 .end-cust>.cust-img{animation:cheer .5s ease-in-out infinite alternate;transform-origin:50% 100%}
-.end-cust:nth-child(2)>.cust-img{animation-delay:.12s}.end-cust:nth-child(3)>.cust-img{animation-delay:.24s}.end-cust:nth-child(4)>.cust-img{animation-delay:.36s}
+.end-cust:nth-child(2)>.cust-img{animation-delay:.12s}.end-cust:nth-child(3)>.cust-img{animation-delay:.24s}.end-cust:nth-child(4)>.cust-img{animation-delay:.36s}.end-cust:nth-child(5)>.cust-img{animation-delay:.48s}
 .clap i{display:none}
 .clap{top:30%}
 .howto-art .cust-img{height:100%;width:auto;margin:0 auto}
@@ -1184,11 +1184,11 @@ function charSVG(id, expr = "normal", headOnly = false) {
 }
 
 const CUSTOMERS = {
-  grandma: { name: "단골 할머니" }, uncle: { name: "항구 아저씨" }, gull: { name: "부산 갈매기" },
+  grandma: { name: "단골 할머니" }, uncle: { name: "항구 아저씨" }, kid: { name: "꼬마 손님" }, gull: { name: "부산 갈매기" },
 };
 const CUST_IDS = Object.keys(CUSTOMERS);
 /* ❄ 겨울버전: 손님과 사장님도 images 폴더의 그림을 써요 (boss = 밀면집 사장님) */
-const CUST_IMG = { grandma: "images/grandma.webp", uncle: "images/uncle.webp", gull: "images/gull.webp", boss: "images/boss.webp" };
+const CUST_IMG = { grandma: "images/grandma.webp", uncle: "images/uncle.webp", kid: "images/kid.webp", gull: "images/gull.webp", boss: "images/boss.webp" };
 function custSVG(id) {
   return `<img src="${CUST_IMG[id] || CUST_IMG.grandma}" alt="" class="cust-img" draggable="false">`;
 }
@@ -1538,7 +1538,7 @@ $("#btnSpiceGo").addEventListener("click", () => {
 const HOWTO = [
   { art: () => `<div style="width:120px;height:130px">${custSVG("grandma")}</div><div class="mini-choice"><span class="ok">설거지</span><b>VS</b><span>설겆이</span></div>`,
     text: "손님이 주문서를 내밀어요!<br>두 낱말 중 <b>맞는 맞춤법</b>을 골라요." },
-  { art: () => `<div style="width:110px">${bowlSVG(0)}</div><div class="big-emoji">➡</div><div style="width:110px;height:120px;position:relative">${custSVG("gull")}<div style="position:absolute;top:-10px;left:40%;font-size:38px;color:#ff4d7a">♥</div></div>`,
+  { art: () => `<div style="width:110px">${bowlSVG(0)}</div><div class="big-emoji">➡</div><div style="width:110px;height:120px;position:relative">${custSVG("kid")}<div style="position:absolute;top:-10px;left:40%;font-size:38px;color:#ff4d7a">♥</div></div>`,
     text: "정답이면 밀면이 쏙~ 손님에게 배달!<br>다음 문제로 넘어가요." },
   { art: () => `<div style="width:120px;height:100%">${charSVG("shark", "normal")}</div><div class="big-emoji">⏱</div><div style="font-size:54px;color:#d0281c">-${D().wrongPenalty}초</div>`,
     text: () => `틀려도 괜찮아요! 상어 심판이 정답과 이유를 알려 주면<br><b>바로 다음 문제</b>로 넘어가요. 대신 시간이 ${D().wrongPenalty}초 줄어요.` },
@@ -1964,11 +1964,12 @@ function showStageEnd({ bonus, remain, timeout }) {
 const END_LINES = {
   grandma: "아이고, 우리 알바생 최고네!",
   uncle: "맞춤법도 밀면도 일등이야!",
+  kid: "나도 맞춤법 달인 될래!",
   boss: "오늘 정말 수고 많았어! 🎄",
   gull: "끼룩! 최고의 알바생이야!",
 };
-const CLAP_COLOR = { grandma: "#ffdcbc", uncle: "#f4c9a0", boss: "#ffdcbc", gull: "#c9d2d9" };
-const END_IDS = ["grandma", "uncle", "boss", "gull"]; /* 엔딩에서 박수 치는 사람들 (사장님 포함) */
+const CLAP_COLOR = { grandma: "#ffdcbc", uncle: "#f4c9a0", kid: "#ffdcbc", boss: "#ffdcbc", gull: "#c9d2d9" };
+const END_IDS = ["grandma", "uncle", "boss", "kid", "gull"]; /* 엔딩에서 박수 치는 사람들 (사장님 포함) */
 let endTimers = [];
 function showEnding() {
   G.token++; G.state = "idle";
