@@ -729,8 +729,9 @@ body.in-game #snow i:nth-child(2n){display:none}
 #titleText .t1{color:var(--red)}
 .title-art{position:relative}
 .title-cast{position:absolute;left:0;right:0;bottom:0;height:46%;display:flex;justify-content:center;align-items:flex-end;gap:2%;pointer-events:none}
-.title-cast img{height:100%;width:auto;max-width:24%;object-fit:contain;object-position:bottom;animation:castbob 2.4s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 3px 0 rgba(59,35,20,.12))}
-.title-cast .tc-girl{animation-delay:.3s}.title-cast .tc-otter{animation-delay:.6s}.title-cast .tc-shark{animation-delay:.9s}
+.title-cast .tc{position:relative;height:100%;max-width:24%;display:flex;align-items:flex-end;justify-content:center}
+.title-cast img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom;animation:castbob 2.4s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 3px 0 rgba(59,35,20,.12))}
+.title-cast .tc-girl img{animation-delay:.3s}.title-cast .tc-otter img{animation-delay:.6s}.title-cast .tc-shark img{animation-delay:.9s}
 .title-cast .tc-boy{margin-right:24%}
 @keyframes castbob{50%{transform:translateY(-6px) rotate(-1.5deg)}}
 .event-mark{margin:0;font-size:clamp(14px,1.7vw,17px);color:var(--ink-soft);letter-spacing:.06em;opacity:.85}
@@ -817,6 +818,15 @@ img.char{display:block;width:100%;height:100%;object-fit:contain;object-position
 @media (max-width:640px){.school-banner{left:calc(10px + env(safe-area-inset-left));transform:none;top:calc(16px + env(safe-area-inset-top));font-size:13px;padding:5px 10px}}
 .char-card .cc-art{position:relative}
 .char-card .cc-art img.char{position:absolute;inset:0;width:100%;height:100%}
+/* 발밑 그림자: 캐릭터가 바닥에 서 있는 느낌 */
+.title-cast .tc,.char-card .cc-art,.player,.judge,.spice-who,.res-head .who,.end-player,.end-judge,.end-cust,.customer{isolation:isolate}
+.res-head .who{position:relative}
+.title-cast .tc::before,.char-card .cc-art::before,.player::before,.judge::before,.spice-who::before,
+.res-head .who::before,.end-player::before,.end-judge::before,.end-cust::before,.customer::before{
+  content:"";position:absolute;left:50%;bottom:-3%;width:78%;height:11%;transform:translateX(-50%);z-index:-1;pointer-events:none;
+  border-radius:50%;background:radial-gradient(closest-side,rgba(59,35,20,.45),rgba(59,35,20,.22) 55%,rgba(59,35,20,0))}
+.char-card .cc-art::before{bottom:-2%;width:70%;height:10%}
+.customer::before{width:62%}
 </style>
 </head>
 <body>
@@ -918,8 +928,8 @@ img.char{display:block;width:100%;height:100%;object-fit:contain;object-position
         </g>
       </svg>
       <div class="title-cast" aria-hidden="true">
-        <img src="images/boy.webp" alt="" class="tc-boy"><img src="images/girl.webp" alt="" class="tc-girl">
-        <img src="images/otter.webp" alt="" class="tc-otter"><img src="images/buckang.webp" alt="" class="tc-shark">
+        <span class="tc tc-boy"><img src="images/boy.webp" alt=""></span><span class="tc tc-girl"><img src="images/girl.webp" alt=""></span>
+        <span class="tc tc-otter"><img src="images/otter.webp" alt=""></span><span class="tc tc-shark"><img src="images/buckang.webp" alt=""></span>
       </div>
     </div>
     <h1 id="titleText"><span class="t1">밀면 불기 전에!</span><span class="t2">❄ 겨울 맞춤법 한 그릇</span></h1>
