@@ -811,11 +811,15 @@ img.char{display:block;width:100%;height:100%;object-fit:contain;object-position
   #snow{display:none}
 }
 /* 금곡초 배너 (화면 위 가운데) */
-.school-banner{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:58;
-  background:linear-gradient(#5DAEE3,#3F93D2);color:#fff;font-size:clamp(13px,1.5vw,16px);letter-spacing:.02em;
-  padding:5px 16px;border-radius:9px;box-shadow:0 2px 0 rgba(20,60,110,.35);white-space:nowrap;pointer-events:none}
-@media (min-width:901px){body.in-game .hud{padding-top:44px}}
-@media (max-width:640px){.school-banner{left:calc(10px + env(safe-area-inset-left));transform:none;top:calc(16px + env(safe-area-inset-top));font-size:13px;padding:5px 10px}}
+.school-banner,.title-banner{background:linear-gradient(#5DAEE3,#3F93D2);color:#fff;letter-spacing:.03em;white-space:nowrap;
+  border:3px solid #fff;box-shadow:0 4px 0 #2C6FA6,0 6px 14px rgba(20,60,110,.25);pointer-events:none}
+.school-banner{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:58;
+  font-size:clamp(15px,1.8vw,20px);padding:6px 22px;border-radius:14px}
+body.on-title .school-banner{display:none}
+/* 첫 화면: 가게 그림 바로 위에 크게 */
+.title-banner{font-size:clamp(18px,2.6vw,30px);padding:8px clamp(20px,3vw,36px);border-radius:18px;margin-bottom:clamp(2px,1vh,10px)}
+@media (min-width:901px){body.in-game .hud{padding-top:56px}}
+@media (max-width:640px){.school-banner{left:calc(10px + env(safe-area-inset-left));transform:none;top:calc(14px + env(safe-area-inset-top));font-size:14px;padding:5px 12px;border-radius:12px}}
 .char-card .cc-art{position:relative}
 .char-card .cc-art img.char{position:absolute;inset:0;width:100%;height:100%}
 /* 발밑 그림자: 캐릭터가 바닥에 서 있는 느낌 */
@@ -829,7 +833,7 @@ img.char{display:block;width:100%;height:100%;object-fit:contain;object-position
 .customer::before{width:62%}
 </style>
 </head>
-<body>
+<body class="on-title">
 <div class="school-banner" aria-label="금곡초등학교 GRIP">금곡초등학교 · GRIP</div>
 <div id="app">
 
@@ -842,6 +846,7 @@ img.char{display:block;width:100%;height:100%;object-fit:contain;object-position
 
   <!-- ① 타이틀 -->
   <section id="scrTitle" class="screen active" aria-label="타이틀 화면">
+    <div class="title-banner">금곡초등학교 · GRIP</div>
     <div id="practiceBadge" class="badge-practice" hidden>🍎 선생님 연습 모드 (시간 제한 없음)</div>
     <div class="title-art">
       <svg viewBox="0 0 800 420" role="img" aria-label="부산 밀면집 가게 그림">
@@ -1399,6 +1404,7 @@ function showScreen(name) {
   $("#scr" + name[0].toUpperCase() + name.slice(1)).classList.add("active");
   const inGame = name === "game";
   document.body.classList.toggle("in-game", inGame);
+  document.body.classList.toggle("on-title", name === "title");
   if (name !== "result") stopIdleReset();
   $("#btnHelp").hidden = !inGame;
   $("#btnPause").hidden = !inGame;
